@@ -14,6 +14,8 @@ const port = process.env.PORT || 3000;
 =========================================================================== */
 const ADMIN_KEY = process.env.ADMIN_KEY || 'admin888';
 const INVITE_CODE = (process.env.INVITE_CODE || '').trim();
+// 邀请码比对：忽略空格与大小写，避免朋友多打一个空格就进不来
+const normCode = (s) => String(s || '').replace(/\s+/g, '').toUpperCase();
 const OPEN_REGISTER = String(process.env.OPEN_REGISTER || 'true').toLowerCase() !== 'false';
 
 app.use(cors());
@@ -67,7 +69,7 @@ app.post('/register', (req, res) => {
   if (!u || !p) return bad(res, '账号和密码不能为空');
   if (u.length < 2 || u.length > 20) return bad(res, '账号需 2–20 个字符');
   if (p.length < 6) return bad(res, '密码至少 6 位');
-  if (INVITE_CODE && String(code || '').trim() !== INVITE_CODE) return bad(res, '邀请码错误');
+  if (INVITE_CODE && normCode(code) !== normCode(INVITE_CODE)) return bad(res, '邀请码错误');
 
   db.get(`SELECT id FROM users WHERE username = ?`, [u], (err, row) => {
     if (row) return bad(res, '账号已存在');
