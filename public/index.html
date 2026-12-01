@@ -1,128 +1,398 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>泰语学习</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🇹🇭 泰语零基础学习平台</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
-body{background:#f5f7fa;padding:16px}
-.login-box{max-width:420px;margin:30px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px #00000015}
-h2{text-align:center;margin-bottom:20px}
-input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-.btn{width:100%;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;margin-top:8px;cursor:pointer}
-.btn-gray{background:#888}
-.tab{display:flex;gap:8px;margin-bottom:16px}
-.tab button{flex:1;padding:10px;border:1px solid #2563eb;background:#fff;color:#2563eb;border-radius:8px;cursor:pointer}
-.tab button.active{background:#2563eb;color:white}
-.container{display:none}
-.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.card{background:#fff;padding:16px;border-radius:10px;margin:10px 0;box-shadow:0 1px 6px #00000010}
-.letter{font-size:42px;text-align:center;padding:12px}
-.btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
-.btns button{padding:8px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff}
+:root{--bg:#f6f4ee;--card:#fff;--tx:#1f2a2e;--mu:#6b777b;--ac:#0f766e;--ok:#16a34a;--bad:#dc2626;--bd:#ded9cc;--gold:#d97706}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14191b;--card:#1d2528;--tx:#e8eeef;--mu:#93a1a5;--ac:#2dd4bf;--ok:#4ade80;--bad:#f87171;--bd:#34413f;--gold:#fbbf24}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14191b;--card:#1d2528;--tx:#e8eeef;--mu:#93a1a5;--ac:#2dd4bf;--ok:#4ade80;--bad:#f87171;--bd:#34413f;--gold:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC","Noto Sans Thai","Sarabun",sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px;padding-bottom:40px}
+h1{font-size:21px;margin:4px 0 12px}h2{font-size:18px;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.bar{display:flex;justify-content:space-between;gap:8px;color:var(--mu);font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+.pg{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.pg i{display:block;height:100%;background:var(--ac)}
+.st{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;cursor:pointer;font-size:16px}
+.st small{display:block;color:var(--mu);font-size:13px;font-weight:400}.st.lk{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}.center{justify-content:center;margin:10px 0}
+.btn{padding:9px 16px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.tabs button{flex:1}
+.pl{cursor:pointer;color:var(--ac);white-space:nowrap}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mu);font-weight:500;font-size:13px}
+.note{color:var(--mu);font-size:13px}.l{margin-bottom:6px}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.zh{font-size:19px;text-align:center;margin:8px 0}.rom{text-align:center;color:var(--mu);font-size:14px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:11px 14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:17px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.bd{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.lt{display:inline-block;min-width:46px;margin:3px;padding:8px 6px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;font-size:24px;text-align:center;cursor:pointer}
+.lt.sn{border-color:var(--ac)}
+.big{font-size:56px;text-align:center;line-height:1.3}
+.box{min-height:48px;padding:6px;border:1px dashed var(--bd);border-radius:10px;margin:8px 0}
+.tl{display:inline-block;margin:3px;padding:6px 12px;border:1px solid var(--ac);border-radius:8px;font-size:20px;cursor:pointer}
+.line{padding:8px 0;border-bottom:1px solid var(--bd)}.th2{font-size:20px}
+.mx td{text-align:center;font-size:14px}.mx td b{font-size:15px}
+.star{background:transparent;border:0;cursor:pointer;font-size:18px;color:var(--gold);padding:2px 6px}
+.inp{width:100%;padding:12px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:22px;letter-spacing:1px}
+.sel{padding:8px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
+.tag{display:inline-block;margin:2px;padding:3px 10px;border:1px solid var(--bd);border-radius:8px;font-size:13px;color:var(--mu)}
+.feedback{margin:10px 0;padding:10px 12px;border-radius:10px;font-size:16px}
+.fb-ok{background:color-mix(in srgb,var(--ok) 15%,var(--card));border:1px solid var(--ok)}
+.fb-bad{background:color-mix(in srgb,var(--bad) 15%,var(--card));border:1px solid var(--bad)}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topbar h1{margin:0;font-size:18px}
+.hidden{display:none}
+/* 登录遮罩 */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9999}
+.modal-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px}
+.modal-box h2{margin:0 0 6px;text-align:center}
+.tabrow{display:flex;gap:8px;margin:14px 0}
+.tabrow button{flex:1;padding:9px;border:1px solid var(--ac);background:var(--bg);color:var(--ac);border-radius:10px;cursor:pointer;font-size:15px}
+.tabrow button.on{background:var(--ac);color:#fff}
+.lg-input{width:100%;padding:11px 12px;margin:7px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px}
+.lg-msg{color:var(--bad);font-size:14px;min-height:18px;margin:6px 0}
+.lg-btn{width:100%;margin-top:8px}
+.who{font-size:13px;color:var(--mu)}
 </style>
 </head>
 <body>
-
-<div class="login-box" id="loginBox">
-  <h2>泰语学习系统</h2>
-  <div class="tab">
-    <button class="active" onclick="switchTab('login')">登录</button>
-    <button onclick="switchTab('reg')">注册</button>
-  </div>
-  <div id="loginForm">
-    <input id="user" placeholder="用户名">
-    <input id="pwd" type="password" placeholder="密码">
-    <button class="btn" onclick="login()">登录</button>
-  </div>
-  <div id="regForm" style="display:none">
-    <input id="userR" placeholder="用户名">
-    <input id="pwdR" type="password" placeholder="密码">
-    <button class="btn" onclick="register()">注册</button>
-  </div>
-</div>
-
-<div class="container" id="main">
-  <div class="head">
-    <h3>泰语课程</h3>
-    <button class="btn btn-gray" onclick="logout()">退出登录</button>
-  </div>
-  <div class="card">
-    <div class="letter">ก</div>
-    <div class="btns">
-      <button onclick="playSound('ก')">播放发音</button>
+<div class="modal" id="loginModal">
+  <div class="modal-box">
+    <h2>🇹🇭 泰语学习平台</h2>
+    <div class="tabrow">
+      <button id="tabLogin" class="on" onclick="switchAuth('login')">登录</button>
+      <button id="tabReg" onclick="switchAuth('reg')">注册</button>
     </div>
+    <input class="lg-input" id="inpUser" placeholder="账号" autocomplete="username">
+    <input class="lg-input" id="inpPwd" type="password" placeholder="密码（至少 6 位）" autocomplete="current-password">
+    <input class="lg-input hidden" id="inpCode" placeholder="邀请码（向管理员索取）">
+    <div class="lg-msg" id="lgMsg"></div>
+    <button class="btn lg-btn" id="btnAuth" onclick="doAuth()">登录</button>
   </div>
 </div>
-
+<main id="main" class="hidden">
+<div class="topbar"><h1>🇹🇭 泰语零基础课程</h1><div class="row"><span class="who" id="whoName"></span><button class="btn ghost" id="logoutBtn">退出</button></div></div>
+<div id="app"></div>
+<input type="file" id="imp" accept="application/json" class="hidden">
+</main>
 <script>
-let username = "";
-let progress = {};
-let wrongList = [];
-const apiUrl = "";
+var $=function(i){return document.getElementById(i)},app=$("app"),cur=0,slow=false,VIEW="home";
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function say(t,r){try{var u=new SpeechSynthesisUtterance(t);u.lang="th-TH";u.rate=r||(slow?0.6:0.85);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function sayZh(t){try{var u=new SpeechSynthesisUtterance(t);u.lang="zh-CN";u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+var username=null,authMode="login",saveTimer=null;
+function freshST(){return{done:{},seen:{},bad:[],fav:{},free:false}}
+var ST=freshST();
+function mergeST(d){d=d||{};ST.done=Object.assign({},d.done||{});ST.seen=Object.assign({},d.seen||{});ST.fav=Object.assign({},d.fav||{});ST.bad=Array.isArray(d.bad)?d.bad.slice(-60):[];ST.free=!!d.free}
+function api(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json()})}
+function save(){if(!username)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){api("/saveProgress",{username:username,progress:JSON.stringify(ST),wrongList:JSON.stringify(ST.bad||[])}).catch(function(){})},400)}
+/* ---------- 登录 / 注册 / 退出 ---------- */
+function switchAuth(m){authMode=m;$("tabLogin").className=m==="login"?"on":"";$("tabReg").className=m==="reg"?"on":"";$("btnAuth").textContent=m==="login"?"登录":"注册";$("lgMsg").textContent="";$("inpCode").className="lg-input"+(m==="reg"?"":" hidden")}
+function doAuth(){var u=$("inpUser").value.trim(),p=$("inpPwd").value.trim();if(!u||!p){$("lgMsg").textContent="账号密码不能为空";return}
+$("lgMsg").textContent="请稍候…";
+if(authMode==="reg"){api("/register",{username:u,password:p,code:$("inpCode").value.trim()}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"注册失败";return}username=u;ST=freshST();save();enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}
+else{api("/login",{username:u,password:p}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"登录失败";return}username=u;var prog={},wl=[];try{prog=JSON.parse((d.data&&d.data.progress)||"{}")}catch(e){}try{wl=JSON.parse((d.data&&d.data.wrongList)||"[]")}catch(e){}mergeST(prog);if((!Array.isArray(ST.bad)||!ST.bad.length)&&Array.isArray(wl))ST.bad=wl.slice(-60);enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}}
+function enterApp(){$("loginModal").classList.add("hidden");$("main").classList.remove("hidden");$("whoName").textContent="👤 "+username;home()}
+function logout(){api("/saveProgress",{username:username,progress:JSON.stringify(ST),wrongList:JSON.stringify(ST.bad||[])}).finally(function(){username=null;ST=freshST();$("main").classList.add("hidden");$("loginModal").classList.remove("hidden");$("inpPwd").value="";$("lgMsg").textContent=""})}
+function P(t){return '<span class="pl" data-s="'+t+'">'+t+' 🔊</span>'}
+function T(h,rows){return '<div class="wrap"><table><tr>'+h.map(function(x){return'<th>'+x+'</th>'}).join("")+'</tr>'+rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'}
+function favBtn(key){return '<button class="star" data-fav="'+key+'" title="收藏/取消收藏">'+(ST.fav[key]?"★":"☆")+'</button>'}
 
-function switchTab(t){
-  document.querySelectorAll('.tab button').forEach(b=>b.classList.remove('active'))
-  event.target.classList.add('active')
-  document.getElementById('loginForm').style.display = t==='login'?'block':'none'
-  document.getElementById('regForm').style.display = t==='reg'?'block':'none'
-}
+/* ---------- data ---------- */
+var CL=[];
+[["中","ก ไก่ g|จ จาน j|ด เด็ก d|ต เต่า dt|ฎ ชฎา d|ฏ ปฏัก dt|บ ใบไม้ b|ป ปลา bp|อ อ่าง ʔ"],
+["高","ข ไข่ kh|ฃ ขวด kh*|ฉ ฉิ่ง ch|ฐ ฐาน th|ถ ถุง th|ผ ผึ้ง ph|ฝ ฝา f|ศ ศาลา s|ษ ฤๅษี s|ส เสือ s|ห หีบ h"],
+["低","ง งู ng|ญ หญิง y|ณ เณร n|น หนู n|ม ม้า m|ย ยักษ์ y|ร เรือ r|ล ลิง l|ว แหวน w|ค ควาย kh|ฅ คน kh*|ฆ ระฆัง kh|ช ช้าง ch|ซ โซ่ s|ฌ เฌอ ch|ท ทหาร th|ธ ธง th|พ พาน ph|ฟ ฟัน f|ภ สำเภา ph|ฒ ผู้เฒ่า th|ฑ มณโฑ th|ฬ จุฬา l|ฮ นกฮูก h"]]
+.forEach(function(g){g[1].split("|").forEach(function(s){var p=s.split(" ");CL.push({l:p[0],w:p[1],s:p[2].replace("*",""),ob:p[2].indexOf("*")>0,c:g[0]})})});
+var VW=[["กะ","ga",0],["กา","gaa",1],["กิ","gi",0],["กี","gii",1],["กึ","gue",0],["กือ","guue",1],["กุ","gu",0],["กู","guu",1],["เกะ","ge",0],["เก","gee",1],["แกะ","gɛ",0],["แก","gɛɛ",1],["โกะ","go",0],["โก","goo",1],["เกาะ","gɔ",0],["กอ","gɔɔ",1],["เกอะ","gə",0],["เกอ","gəə",1]];
+var TN=["中声","低声","降声","高声","升声"];
+var COLS=["活音节<br>无符号","死音节<br>短元音","死音节<br>长元音","่","้","๊","๋"];
+var MX=[["中",["中声","低声","低声","低声","降声","高声","升声"],["กา","กะ","กาก","ไก่","บ้าน","โต๊ะ","เจ๋ง"]],
+["高",["升声","低声","低声","低声","降声",0,0],["ขา","สุข","ขาด","ไข่","ข้าว"]],
+["低",["中声","高声","降声","降声","高声",0,0],["มา","นก","ยาก","ค่า","ม้า"]]];
+var PH=[["สวัสดี","sa-wat-dii","你好"],["ขอบคุณ","khɔ̀ɔp-khun","谢谢"],["ขอโทษ","khɔ̌ɔ-thôot","对不起"],["ลาก่อน","laa-gɔ̀ɔn","再见"],["ครับ","khráp","男性礼貌语气词"],["ค่ะ","khâ","女性礼貌语气词"]];
+var TP=[["ข้าว","khâao","降声","米"],["ขาว","khǎao","升声","白"],["เข่า","khào","低声","膝盖"],["เสื้อ","sûea","降声","衣服"],["เสือ","sǔea","升声","老虎"]];
+var V=[["หนึ่ง","nùeng","一","数字"],["สอง","sɔ̌ɔng","二","数字"],["สาม","sǎam","三","数字"],["สิบ","sìp","十","数字"],["ร้อย","rɔ́ɔi","百","数字"],
+["พ่อ","phɔ̂ɔ","爸爸","家人"],["แม่","mɛ̂ɛ","妈妈","家人"],["ลูก","lûuk","孩子","家人"],
+["ข้าว","khâao","米饭","饮食"],["น้ำ","náam","水","饮食"],["ไก่","gài","鸡","饮食"],["เผ็ด","phèt","辣","饮食"],
+["ซ้าย","sáai","左","方位"],["ขวา","khwǎa","右","方位"],["กิน","gin","吃","动词/形容词"],["ไป","bpai","去","动词/形容词"],["มา","maa","来","动词/形容词"],["ดี","dii","好","动词/形容词"],["ใหญ่","yài","大","动词/形容词"],
+["วัน","wan","日 / 天","时间"],["เวลา","wee-laa","时间","时间"],["วันนี้","wan-níi","今天","时间"],["พรุ่งนี้","phrûng-níi","明天","时间"],["เมื่อวาน","mûea-waan","昨天","时间"],
+["หัว","hǔa","头","身体"],["ตา","dtaa","眼睛","身体"],["ปาก","bpàak","嘴","身体"],["มือ","mue","手","身体"],["เท้า","tháo","脚","身体"],
+["สีแดง","sǐi-dɛɛng","红色","颜色"],["เขียว","khǐao","绿色","颜色"],["ดำ","dam","黑色","颜色"],["ฟ้า","fáa","天蓝色 / 天空","颜色"],
+["บ้าน","bâan","家 / 房子","地点"],["โรงเรียน","roong-riian","学校","地点"],["โรงพยาบาล","roong-phá-yaa-baan","医院","地点"],["ร้านอาหาร","ráan-aa-hǎan","餐厅","地点"],
+["เงิน","ngoen","钱","物品"],["บาท","bàat","泰铢","物品"],["รถ","rót","车","物品"],["โทรศัพท์","thoo-ra-sàp","电话","物品"],["กระเป๋า","grà-bpǎo","包","物品"],
+["ซื้อ","súue","买","动词/形容词"],["ขาย","khǎai","卖","动词/形容词"],["ชอบ","chɔ̂ɔp","喜欢","动词/形容词"],["รัก","rák","爱","动词/形容词"],["พูด","phûut","说","动词/形容词"],["ทำงาน","tham-ngaan","工作","动词/形容词"],["อ่าน","àan","读","动词/形容词"],["เขียน","khǐan","写","动词/形容词"],["แพง","phɛɛng","贵","动词/形容词"],["ถูก","thùuk","便宜 / 对","动词/形容词"],["ร้อน","rɔ́ɔn","热","动词/形容词"],["หนาว","nǎao","冷","动词/形容词"],
+["ศูนย์","sǔun","零","数字"],["สี่","sìi","四","数字"],["ห้า","hâa","五","数字"],["หก","hòk","六","数字"],["เจ็ด","jèt","七","数字"],["แปด","bpɛ̀ɛt","八","数字"],["เก้า","gâao","九","数字"],["พัน","phan","千","数字"],["หมื่น","mùen","万","数字"],
+["ผม","phǒm","我（男）","人称/疑问"],["ฉัน","chǎn","我（通用/女）","人称/疑问"],["คุณ","khun","你 / 您","人称/疑问"],["เขา","khǎo","他 / 她","人称/疑问"],["เรา","rao","我们","人称/疑问"],["อะไร","à-rai","什么","人称/疑问"],["ใคร","khrai","谁","人称/疑问"],["ที่ไหน","thîi-nǎi","哪里","人称/疑问"],["เมื่อไหร่","mûea-rài","什么时候","人称/疑问"],["ทำไม","tham-mai","为什么","人称/疑问"],["เท่าไหร่","thâo-rài","多少","人称/疑问"],
+["พี่","phîi","哥哥 / 姐姐","家人"],["น้อง","nɔ́ɔng","弟弟 / 妹妹","家人"],["เพื่อน","phûean","朋友","家人"],
+["เนื้อ","núea","肉","饮食"],["หมู","mǔu","猪肉","饮食"],["ปลา","bplaa","鱼","饮食"],["ผัก","phàk","蔬菜","饮食"],["ผลไม้","phǒn-lá-máai","水果","饮食"],["กาแฟ","gaa-fɛɛ","咖啡","饮食"],["ชา","chaa","茶","饮食"],["นม","nom","牛奶","饮食"],["หิว","hǐu","饿","饮食"],["อิ่ม","ìm","饱","饮食"],["หวาน","wǎan","甜","饮食"],["เค็ม","khem","咸","饮食"],["เปรี้ยว","bprîao","酸","饮食"],
+["รถไฟ","rót-fai","火车","交通方位"],["เครื่องบิน","khrûeang-bin","飞机","交通方位"],["แท็กซี่","thɛ́k-sîi","出租车","交通方位"],["ตรงไป","dtrong-bpai","直走","交通方位"],["เลี้ยวซ้าย","líao-sáai","左转","交通方位"],["ไกล","glai","远","交通方位"],["ใกล้","glâi","近","交通方位"],
+["ตอนเช้า","dtɔɔn-cháao","早上","时间"],["ตอนเย็น","dtɔɔn-yen","傍晚","时间"],["ชั่วโมง","chûa-moong","小时","时间"],["นาที","naa-thii","分钟","时间"],["เดือน","duean","月","时间"],["ปี","bpii","年","时间"],
+["นอน","nɔɔn","睡觉","动作"],["ตื่น","dtùuen","起床 / 醒","动作"],["อาบน้ำ","àap-náam","洗澡","动作"],["จ่าย","jàai","付（钱）","动作"],["ให้","hâi","给","动作"],["เอา","ao","要 / 拿","动作"],["มี","mii","有","动作"],["อยู่","yùu","在 / 住","动作"],["เป็น","bpen","是 / 会","动作"],["รู้","rúu","知道","动作"],["เข้าใจ","khâo-jai","明白","动作"],["ขอ","khǒo","请求 / 讨要","动作"],["ช่วย","chûai","帮助","动作"],["รอ","rɔɔ","等","动作"],["เดิน","doen","走路","动作"],["วิ่ง","wîng","跑","动作"],["เรียน","riian","学习","动作"],["ดู","duu","看","动作"],["ฟัง","fang","听","动作"],["นั่ง","nâng","坐","动作"],["ยืน","yuuen","站","动作"],["เปิด","bpə̀ət","开","动作"],["ปิด","bpìt","关","动作"],
+["ใหม่","mài","新","性质"],["เก่า","gào","旧","性质"],["สวย","sǔai","漂亮","性质"],["เร็ว","reo","快","性质"],["ช้า","cháa","慢","性质"],["เหนื่อย","nùeai","累","性质"],["สบาย","sà-baai","舒服","性质"],["ปวด","bpùat","疼","性质"],["ยาก","yâak","难","性质"],["ง่าย","ngâai","容易","性质"],["สะอาด","sà-àat","干净","性质"],
+["หมา","mǎa","狗","动物自然"],["แมว","maew","猫","动物自然"],["นก","nók","鸟","动物自然"],["ม้า","máa","马","动物自然"],["ป่า","bpàa","森林","动物自然"],["ดาว","daao","星星","动物自然"],["พระอาทิตย์","phrá-aa-thít","太阳","动物自然"],["พระจันทร์","phrá-chan","月亮","动物自然"],["ฝน","fǒn","雨","动物自然"],["ลม","lom","风","动物自然"],["ไฟ","fai","火 / 电","动物自然"],["น้ำแข็ง","nám-khɛ̌ng","冰","动物自然"],["หญ้า","yâa","草","动物自然"],["ดิน","din","土 / 地","动物自然"],
+["เสื้อ","sʉ́ea","上衣 / 衣服","衣物物品"],["กางเกง","kaa-ngeng","裤子","衣物物品"],["รองเท้า","rong-tháo","鞋","衣物物品"],["หมวก","mùak","帽子","衣物物品"],["นาฬิกา","naa-lí-kaa","手表 / 钟","衣物物品"],["แว่น","waen","眼镜","衣物物品"],["ผ้า","phâa","布 / 毛巾","衣物物品"],["เตียง","dtiaang","床","衣物物品"],["โต๊ะ","dtó","桌子","衣物物品"],["เก้าอี้","káo-îi","椅子","衣物物品"],["ประตู","bpra-dtuu","门","衣物物品"],["หน้าต่าง","nâa-dtàang","窗户","衣物物品"],
+["ไข่","kài","鸡蛋","饮食"],["ขนม","khà-nǒm","点心 / 零食","饮食"],["ข้าวเหนียว","khao-nǐao","糯米","饮食"],["ส้ม","sôm","橘子","饮食"],["เกลือ","glʉ̌a","盐","饮食"],["พริก","prík","辣椒","饮食"],["กระเทียม","krà-thiam","蒜","饮食"],["มะนาว","má-naao","青柠","饮食"],["เบียร์","bia","啤酒","饮食"],["น้ำตาล","nám-dtaan","糖","饮食"],["ซอส","sɔ́t","酱料","饮食"],
+["จมูก","jà-mùuk","鼻子","身体"],["หู","hǔu","耳朵","身体"],["ลิ้น","lín","舌头","身体"],["คอ","khɔɔ","脖子","身体"],["เข่า","khào","膝盖","身体"],["หลัง","lǎng","后背","身体"],["อก","òk","胸部","身体"],["หัวใจ","hǔa-jai","心脏","身体"],
+["กลางวัน","klaang-wan","白天","时间"],["กลางคืน","klaang-khʉen","夜晚","时间"],["เช้า","cháao","早晨","时间"],["เย็น","yen","傍晚","时间"],
+["เมือง","mʉeang","城市","地点场所"],["ถนน","tà-nǒn","道路","地点场所"],["ตลาด","dtà-làat","市场","地点场所"],["โรงแรม","roong-raem","酒店","地点场所"],["สนามบิน","sa-nǎam-bin","机场","地点场所"],["ท่าเรือ","thâa-rʉea","码头","地点场所"],["ร้านค้า","ráan-kháa","商店","地点场所"],["ธนาคาร","tha-naa-khaan","银行","地点场所"],
+["ถาม","thǎam","询问","动作"],["ตอบ","dtòp","回答","动作"],["เจอ","jəə","遇见","动作"],["หา","hǎa","寻找","动作"],["เริ่ม","rœ̂m","开始","动作"],["หยุด","yùt","停止","动作"],["พัก","phák","休息","动作"],["ดื่ม","dʉ̂m","喝","动作"],["เก็บ","gèp","捡 / 收","动作"],["ทิ้ง","thing","扔","动作"],["ขึ้น","kʉ̂n","上 / 上去","动作"],["เข้า","kâo","进入","动作"],["ออก","ɔ̀ɔk","出去","动作"],["ผ่าน","phàan","经过","动作"],["ขับ","kàp","驾驶","动作"],["ขี่","khîi","骑","动作"],["จอด","jɔ̀t","停放（车）","动作"],["ฝึก","fʉ̂k","练习","动作"],["สอน","sɔ̂ɔn","教","动作"],["จำ","jam","记住","动作"],["ลืม","lʉem","忘记","动作"],["เชื่อ","chʉ̂a","相信","动作"],["อยาก","yàak","想 / 想要","动作"],["ต้องการ","dtɔ̂ng-gaan","需要","动作"],["เกลียด","glìat","讨厌","动作"],["กลัว","glua","害怕","动作"],["พยายาม","phá-yaa-yaam","努力","动作"],
+["เล็ก","lék","小","性质"],["ยาว","yaao","长","性质"],["สั้น","sân","短","性质"],["สูง","sǔung","高","性质"],["ต่ำ","dtàm","低","性质"],["หนัก","nàk","重","性质"],["เบา","bao","轻","性质"],["หล่อ","lɔ̀ɔ","帅","性质"],["เก่ง","gèng","厉害 / 能干","性质"],["ฉลาด","chà-làat","聪明","性质"],["ขยัน","khà-yǎn","勤奋","性质"],["สกปรก","sà-kpròk","脏","性质"],["ปลอดภัย","plɔ̀ot-phai","安全","性质"],["อันตราย","an-dtà-raai","危险","性质"],["น้อย","nɔ́i","少","性质"],["หลาย","lǎai","多","性质"],["บ่อย","bɔ̀i","经常","性质"],["พอ","pɔɔ","足够","性质"],["ฟรี","fri","免费","性质"],
+["ทุก","túk","每","代词疑问"],["อื่น","ʉ̀ʉn","其他","代词疑问"],["ตัวเอง","dtua-eeng","自己","代词疑问"],["อันไหน","an-nǎi","哪个","代词疑问"],
+["เหลือง","lʉ̂aeng","黄色","颜色"],["น้ำเงิน","nám-ngoen","蓝色","颜色"],["ม่วง","mûaeng","紫色","颜色"],["สีขาว","sǐi-khǎao","白色","颜色"],
+["แต่","dtɛ̀ɛ","但是","连接副词"],["เพราะ","phrɔ́","因为","连接副词"],["อีก","ìik","再 / 又","连接副词"],["ก่อน","gɔ̀ɔn","先 / 以前","连接副词"],["เลย","ləəy","就 / 干脆","连接副词"]];
+var R=[["ผมชื่อหมิง ผมอยู่ที่ระยอง ผมกินข้าวทุกวัน","我叫 Ming，我住在罗勇，我每天吃饭。"],["วันนี้ผมไปตลาด ผมซื้อข้าวและน้ำ ราคาร้อยบาท","今天我去市场，我买了米饭和水，价格一百泰铢。"],["ทุกวันผมทำงานที่โรงงาน ผมเริ่มงานแปดโมงเช้า ผมกินข้าวที่โรงอาหาร","每天我在工厂工作，早上八点开始上班，在食堂吃饭。"],["ร้านนี้อาหารอร่อย ราคาไม่แพง เปิดสิบโมง ปิดสามทุ่ม","这家店的菜好吃，价格不贵，十点开门，晚上九点关门。"]];
+var GS=[["ผม|กิน|ข้าว","phom gin khaao","我吃饭"],["ผม|ไม่|กิน|เผ็ด","phom mai gin phet","我不吃辣"],["คุณ|ไป|ไหม","khun bpai mai","你去吗？"],["นี่|คือ|อะไร","nii khue a-rai","这是什么？"],
+["ผม|จะ|ไป|ตลาด","phom ja bpai ta-laat","我要去市场"],["ผม|กำลัง|กิน|ข้าว","phom gam-lang gin khaao","我正在吃饭"],["ขอ|น้ำ|หน่อย|ครับ","khɔɔ naam nɔɔi khrap","请给我水"],["ผม|ไม่|เข้าใจ","phom mai khao-jai","我不明白"],
+["ผม|ชอบ|กิน|ปลา","phom chop gin bplaa","我喜欢吃鱼"],["คุณ|อยู่|ที่|ไหน","khun yu thi nai","你在哪里？"],["วันนี้|อากาศ|ร้อน","wan-nii aa-gaat ron","今天天气热"],["ขอ|ใบเสร็จ|ด้วย|ครับ","kho bai-set duai khrap","请给我收据"],["ห้องน้ำ|อยู่|ที่|ไหน","hong-nam yu thi-nai","洗手间在哪里？"],["ผม|หิวน้ำ","phom hiu-naam","我渴了"],["ช่วย|พูด|ช้าๆ|หน่อย","chuai phut cha-cha noi","请说慢一点"],["ผม|ทำงาน|ที่|โรงงาน","phom tham-ngaan thi rong-ngaan","我在工厂工作"],["พรุ่งนี้|เจอ|กัน|นะ","phrung-nii joe gan na","明天见"],["ผม|ไม่|สบาย","phom mai sa-baai","我不舒服"],["คุณ|พูด|ภาษา|อังกฤษ|ได้|ไหม","khun phut phaa-saa ang-grit dai mai","你会说英语吗？"],["ผม|พูด|ภาษา|ไทย|นิดหน่อย","phom phut phaa-saa thai nit-noi","我会说一点泰语"],["ช่วย|เรียก|แท็กซี่|ให้|หน่อย","chuai riak thek-sii hai noi","请帮我叫出租车"],["กี่|โมง|แล้ว","gii moong laeo","几点了？"],["ขอ|ดู|เมนู|หน่อย","kho du me-nuu noi","请给我看菜单"],["คิด|เงิน|ด้วย","khit ngoen duai","请结账"]];
+var D=[["7.1 问候与自我介绍",[["A","สวัสดีครับ ผมชื่อหมิง","sa-wat-dii khrap, phom chue ming","你好，我叫 Ming"],["B","สวัสดีค่ะ ยินดีที่ได้รู้จัก","sa-wat-dii kha, yin-dii thii dai ruu-jak","你好，很高兴认识你"],["A","คุณมาจากไหนครับ","khun maa jaak nai khrap","你从哪里来？"],["B","ฉันมาจากจีนค่ะ","chan maa jaak jiin kha","我来自中国"]]],
+["7.3 点餐",[["A","เอาผัดไทยหนึ่งจานครับ","ao phat-thai nueng jaan khrap","我要一份泰式炒河粉"],["B","เผ็ดไหมคะ","phet mai kha","要辣吗？"],["A","ไม่เผ็ดครับ","mai phet khrap","不辣"],["B","ได้ค่ะ รอสักครู่นะคะ","dai kha, ror sak-khruu na kha","好的，请稍等"]]],
+["7.5 购物议价",[["A","อันนี้เท่าไหร่ครับ","an-nii thao-rai khrap","这个多少钱？"],["B","สองร้อยบาทค่ะ","song roi baat kha","两百泰铢"],["A","แพงไป ลดได้ไหมครับ","phaeng pai, lot dai mai khrap","太贵了，能便宜点吗？"],["B","ลดให้ห้าสิบบาทค่ะ","lot hai haa-sip baat kha","给您减五十泰铢"]]],
+["7.2 数字与时间",[["A","ตอนนี้กี่โมงครับ","ton-nii gii moong khrap","现在几点？"],["B","สิบโมงครึ่งค่ะ","sip moong khrueng kha","十点半"],["A","ประชุมเริ่มกี่โมงครับ","bpra-chum roem gii moong khrap","会议几点开始？"],["B","บ่ายสองโมงค่ะ","baai song moong kha","下午两点"]]],
+["7.4 问路与出行",[["A","ขอโทษครับ สถานีรถไฟอยู่ที่ไหน","kho-thot khrap, sa-thaa-nii rot-fai yu thii-nai","请问火车站在哪里？"],["B","เดินตรงไปแล้วเลี้ยวซ้ายค่ะ","doen trong bpai laeo liao saai kha","直走然后左转"],["A","ไกลไหมครับ","glai mai khrap","远吗？"],["B","ไม่ไกลค่ะ ประมาณห้านาที","mai glai kha, bpra-maan haa naa-thii","不远，大约五分钟"]]],
+["7.6 求助与紧急情况",[["A","ช่วยด้วยครับ ผมไม่สบาย","chuai duai khrap, phom mai sa-baai","请帮帮我，我不舒服"],["B","เป็นอะไรคะ","pen a-rai kha","怎么了？"],["A","ผมปวดหัวครับ","phom puat hua khrap","我头疼"],["B","ไปโรงพยาบาลด้วยกันไหมคะ","bpai roong-pha-yaa-baan duai-gan mai kha","一起去医院吗？"]]]];
+var DL=[];D.forEach(function(s){s[1].forEach(function(l){DL.push(l)})});
+var SG=[["ห้องน้ำ","厕所"],["ทางออก","出口"],["ทางเข้า","入口"],["ห้ามเข้า","禁止入内"],["เปิด","营业 / 开"],["ปิด","打烊 / 关"],["ราคา","价格"],["ระวัง","小心"],["ห้ามสูบบุหรี่","禁止吸烟"],["ลดราคา","打折"],["ฉุกเฉิน","紧急"]];
 
-async function register(){
-  let u = document.getElementById('userR').value.trim()
-  let p = document.getElementById('pwdR').value.trim()
-  if(!u||!p) return alert('账号密码不能为空')
-  let res = await fetch(apiUrl+'/register',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({username:u,password:p})
-  })
-  let d = await res.json()
-  alert(d.msg)
-}
+/* ---------- favorites index ---------- */
+var FAVMAP={};
+function regFav(key,th,rom,zh){FAVMAP[key]={th:th,rom:rom,zh:zh}}
+V.forEach(function(w){regFav("w:"+w[0],w[0],w[1],w[2])});
+GS.forEach(function(g){var t=g[0].replace(/\|/g,"");regFav("s:"+t,t,g[1],g[2])});
+DL.forEach(function(l){regFav("d:"+l[1],l[1],l[2],l[3])});
+PH.forEach(function(p){regFav("p:"+p[0],p[0],p[1],p[2])});
 
-async function login(){
-  let u = document.getElementById('user').value.trim()
-  let p = document.getElementById('pwd').value.trim()
-  if(!u||!p) return alert('账号密码不能为空')
-  let res = await fetch(apiUrl+'/login',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({username:u,password:p})
-  })
-  let d = await res.json()
-  if(d.code===0){
-    username = u
-    progress = JSON.parse(d.data.progress)
-    wrongList = JSON.parse(d.data.wrongList)
-    document.getElementById('loginBox').style.display='none'
-    document.getElementById('main').style.display='block'
-  }else{
-    alert(d.msg)
-  }
-}
+/* ---------- quiz engine ---------- */
+function mk(p,a,c,pool,n){var u=[];pool.forEach(function(x){if(x!==c&&u.indexOf(x)<0)u.push(x)});
+return{p:p,a:a,c:c,o:sh(sh(u).slice(0,n-1).concat([c])),k:p+"|"+c}}
+function pick(a,k){return sh(a).slice(0,k)}
+function col(i){return V.map(function(x){return x[i]})}
+var GEN=[
+function(){return pick(PH,5).map(function(w){return mk("听发音，选出意思",w[0],w[2],PH.map(function(x){return x[2]}),4)})},
+function(){return sh(TP).map(function(w){return mk("听发音，选出意思（注意声调）",w[0],w[3],TP.map(function(x){return x[3]}),4)})},
+function(){return pick(CL.filter(function(x){return !x.ob}),8).map(function(x,i){
+ if(i<3)return mk("辅音 "+x.l+" 属于哪一类？","",x.c+"辅音",["中辅音","高辅音","低辅音"],3);
+ if(i<6)return mk("听发音，选出对应的字母",x.l+" "+x.w,x.l,CL.map(function(y){return y.l}),4);
+ return mk("字母 "+x.l+" 的起始音是？","",x.s,CL.map(function(y){return y.s}),4)})},
+function(){return pick(VW,6).map(function(v,i){
+ if(i<3)return mk(v[0]+" 是长音还是短音？","",v[2]?"长音":"短音",["长音","短音"],2);
+ return mk("听发音，选出转写",v[0],v[1],VW.map(function(y){return y[1]}),4)})},
+function(){var cells=[];MX.forEach(function(r){r[1].forEach(function(t,i){if(t)cells.push([r[0],i,t])})});
+ return pick(cells,6).map(function(c){return mk(c[0]+"辅音 · "+COLS[c[1]].replace("<br>","")+" → 声调？","",c[2],TN,5)})},
+function(){return pick(V,6).map(function(w,i){return i%2?mk("听发音，选出意思",w[0],w[2],col(2),4):mk("“"+w[2]+"”用泰语怎么说？","",w[0],col(0),4)})},
+function(){return pick(GS,6).map(function(g){var t=g[0].replace(/\|/g,"");return mk("这句话的意思是？",t,g[2],GS.map(function(x){return x[2]}),4)})},
+function(){return pick(DL,6).map(function(l){return mk("听这句，选出意思",l[1],l[3],DL.map(function(x){return x[3]}),4)})},
+function(){return pick(SG,6).map(function(s){return mk("告示 "+s[0]+" 是什么意思？",s[0],s[1],SG.map(function(x){return x[1]}),4)})},
+function(){var q=[];for(var i=1;i<9;i++)q=q.concat(pick(GEN[i](),2));return pick(q,12)}];
 
-async function saveProgress(){
-  await fetch(apiUrl+'/saveProgress',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({username,progress:JSON.stringify(progress),wrongList:JSON.stringify(wrongList)})
-  })
-}
+function runQuiz(qs,idx,pass,again){var i=0,sc=0,dn=false;
+function show(){if(i>=qs.length)return fin();var q=qs[i];dn=false;
+$("bd").innerHTML='<div class="card"><div class="bar"><span>第 '+(i+1)+' / '+qs.length+' 题</span><span>得分 '+sc+'</span></div><div class="zh">'+q.p+'</div>'+
+(q.a?'<div class="row center"><button class="btn ghost" data-s="'+q.a+'">🔊 播放</button></div>':"")+'<div id="o"></div><div class="row center" id="nx"></div></div>';
+if(q.a)say(q.a);var o=$("o");
+sh(q.o).forEach(function(x){var b=document.createElement("button");b.className="opt";b.textContent=x;
+b.onclick=function(){if(dn)return;dn=true;var ok=x===q.c;
+if(ok){sc++;ST.bad=ST.bad.filter(function(y){return y.k!==q.k})}else{b.className="opt bd";if(!ST.bad.some(function(y){return y.k===q.k}))ST.bad.push(q);ST.bad=ST.bad.slice(-60)}
+save();Array.prototype.forEach.call(o.children,function(c){if(c.textContent===q.c)c.className="opt ok"});
+var n=document.createElement("button");n.className="btn";n.textContent=i+1<qs.length?"下一题":"查看结果";n.onclick=function(){i++;show()};$("nx").appendChild(n)};o.appendChild(b)})}
+function fin(){var ok=idx!==null&&sc/qs.length>=pass;if(ok){ST.done[idx]=true;save()}
+$("bd").innerHTML='<div class="card"><div class="big">'+sc+' / '+qs.length+'</div><div class="zh">'+(idx===null?"错题复习完成":ok?"🎉 达标，已完成本阶段"+(idx<9?"，下一阶段已解锁":""):"还差一点，回到“学习”再看看，然后重测（达标线 "+Math.round(pass*100)+"%）")+'</div><div class="row center"><button class="btn" id="ag">再来一次</button><button class="btn ghost" data-home="1">回路线图</button></div></div>';
+$("ag").onclick=again}
+show()}
 
-function logout(){
-  username=""
-  document.getElementById('loginBox').style.display='block'
-  document.getElementById('main').style.display='none'
-}
+/* ---------- helpers ---------- */
+function sim(a,b){var f=function(s){return s.replace(/[\s.,!?ๆ]/g,"")};a=f(a);b=f(b);if(!a||!b)return 0;var d=[],i,j;for(i=0;i<=a.length;i++)d[i]=[0];for(j=0;j<=b.length;j++)d[0][j]=0;
+for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);return d[a.length][b.length]/Math.max(a.length,b.length)}
+function shadow(m,out){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,t=DL[m][1];
+if(!SR){out.textContent="此浏览器不支持语音识别，请自行跟读并对照转写";return}
+var r=new SR(),got=0;r.lang="th-TH";out.textContent="🎙 请开始读…";
+r.onresult=function(e){got=1;var x=e.results[0][0].transcript;out.textContent=Math.round(sim(x,t)*100)+"% · 识别："+x};
+r.onerror=function(e){got=1;out.textContent=e.error==="not-allowed"?"麦克风未授权，或当前页面不允许使用麦克风":"识别失败："+e.error};
+r.onend=function(){if(!got)out.textContent="没听到声音，再试一次"};try{r.start()}catch(x){}}
+function order(el){var g=sh(GS)[0],w=g[0].split("|"),pool=sh(w.map(function(x,i){return[x,i]})),ans=[];
+function r(msg){el.innerHTML='<div class="card"><div class="zh">'+g[2]+'</div><div class="rom">依次点词块，拼成泰语句子（点上方词块可撤回）</div><div class="box">'+ans.map(function(x,k){return'<span class="tl" data-r="'+k+'">'+x[0]+'</span>'}).join("")+'</div><div class="box">'+pool.filter(function(x){return ans.indexOf(x)<0}).map(function(x){return'<span class="tl" data-p="'+x[1]+'">'+x[0]+'</span>'}).join("")+'</div><div class="row center"><button class="btn" data-k="1">检查</button><button class="btn ghost" data-n="1">换一句</button></div><div class="rom">'+(msg||"")+'</div></div>'}
+el.onclick=function(e){var t=e.target.closest("[data-p],[data-r],[data-k],[data-n]");if(!t)return;var d=t.dataset;
+if(d.p!==undefined){ans.push(pool.filter(function(x){return x[1]==+d.p})[0]);r()}
+else if(d.r!==undefined){ans.splice(+d.r,1);r()}
+else if(d.n){order(el)}
+else{var s=ans.map(function(x){return x[0]}).join("");if(s===w.join("")){say(s);r("✅ 正确！"+g[1])}else r("❌ 顺序不对，再试试")}};r()}
 
-function playSound(text){
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'th-TH';
-  speechSynthesis.speak(utter);
+/* ---------- dictation (写：听音默写) ---------- */
+var DC={mode:"v",list:[],i:0,done:0,showZh:1,showRom:0,answered:false};
+function dictList(mode){if(mode==="g")return GS.map(function(g){return{th:g[0].replace(/\|/g,""),rom:g[1],zh:g[2]}});
+if(mode==="f")return Object.keys(ST.fav).map(function(k){return ST.fav[k]});
+return V.map(function(w){return{th:w[0],rom:w[1],zh:w[2]}})}
+function dictRender(){VIEW="dict";var it=DC.list[DC.i];if(!it){app.innerHTML='<div class="card center">本类暂无内容</div>';return}
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>✍ 听音默写</h2>'+
+'<div class="bar"><span>第 '+(DC.i+1)+' / '+DC.list.length+' 题 · 已答对 '+DC.done+'</span></div>'+
+'<div class="card">'+
+'<div class="row center"><button class="btn" data-dp="1">🔊 播放泰语</button></div>'+
+'<div class="row center" style="gap:14px"><label><input type="checkbox" id="dz" '+(DC.showZh?"checked":"")+'> 显示中文提示</label><label><input type="checkbox" id="dr" '+(DC.showRom?"checked":"")+'> 显示转写提示</label></div>'+
+(DC.showZh?'<div class="zh">'+it.zh+'</div>':"")+(DC.showRom?'<div class="rom">'+it.rom+'</div>':"")+
+'<input class="inp" id="din" placeholder="在此输入泰文（需系统装有泰语键盘）" autocomplete="off">'+
+'<div class="row center" style="margin-top:10px"><button class="btn" data-dc="1">提交</button><button class="btn ghost" data-dn="1">跳过</button>'+favBtn(dictKey(it))+'</div>'+
+'<div id="dfb"></div></div>'+
+'<div class="note">提示：手机/电脑可在系统语言设置里添加泰语键盘；不会输入时可先看提示，再回到“检测”做选择题巩固。</div>';
+DC.answered=false;$("din").focus();
+$("dz").onchange=function(){DC.showZh=this.checked;dictRender()};
+$("dr").onchange=function(){DC.showRom=this.checked;dictRender()};}
+function dictKey(it){for(var k in FAVMAP)if(FAVMAP[k].th===it.th)return k;return "w:"+it.th}
+function dictCheck(){var it=DC.list[DC.i],v=$("din").value.replace(/\s+/g,""),ans=it.th.replace(/\s+/g,"");DC.answered=true;
+var fb=$("dfb");
+if(v===ans){DC.done++;fb.innerHTML='<div class="feedback fb-ok">✅ 正确！'+P(it.th)+' · <span class="rom">'+it.rom+'</span> · '+it.zh+'</div><div class="row center"><button class="btn" data-dn="1">下一题</button></div>'}
+else{fb.innerHTML='<div class="feedback fb-bad">❌ 再想想。正确写法：'+P(it.th)+'<div class="rom">'+it.rom+'</div><div>'+it.zh+'</div></div><div class="row center"><button class="btn" data-dn="1">下一题</button></div>'}
+save()}
+function dictNext(){DC.i=(DC.i+1)%DC.list.length;dictRender()}
+
+/* ---------- stages ---------- */
+function letters(){var h='<p class="note">点字母可听发音并查看名称；已点过的会记入进度。灰色标记的是已废弃字母。</p>'+
+'<div class="card note">✍ <b>书写通则：</b>泰文多从字母的头部（圆圈/弧线主干）起笔，自上而下、顺势连成；描红时先看清浅色字形的走向，再用手指或鼠标描画。</div>';
+["中","高","低"].forEach(function(c){h+='<h2>'+c+'辅音（'+CL.filter(function(x){return x.c===c}).length+' 个）</h2>';
+CL.forEach(function(x,i){if(x.c===c)h+='<span class="lt'+(ST.seen[x.l]?" sn":"")+'" data-l="'+i+'" style="'+(x.ob?"opacity:.5":"")+'">'+x.l+'</span>'})});
+return h+'<div class="card" id="dt">点任意字母查看详情</div>'}
+function vlist(){var rows=[];for(var i=0;i<VW.length;i+=2)rows.push([P(VW[i][0]),VW[i][1],P(VW[i+1][0]),VW[i+1][1]]);return T(["短元音","转写","长元音","转写"],rows)}
+function mxHtml(){var h='<div class="wrap"><table class="mx"><tr><th>辅音级别</th>'+COLS.map(function(c){return'<th>'+c+'</th>'}).join("")+'</tr>';
+MX.forEach(function(r){h+='<tr><td><b>'+r[0]+'</b></td>';for(var i=0;i<7;i++)h+='<td>'+(r[1][i]?'<b>'+r[1][i]+'</b><br>'+(r[2][i]?P(r[2][i]):""):"—")+'</td>';h+='</tr>'});return h+'</table></div>'}
+var STG=[
+{t:"学前准备：认识泰语",g:"了解文字特点，会最基础的礼貌用语",learn:function(){return'<ul><li>泰语是拼音文字：辅音自带固有元音，元音写在辅音的前、后、上、下。</li><li>从左到右书写，<b>词与词之间不空格</b>，只在短语或句子间留空；无大小写。</li><li>有声调：同样的音节，声调不同，意思不同。</li><li>句尾礼貌语气词：男性 ครับ，女性 ค่ะ（疑问句用 คะ）。</li></ul>'+T(["泰语","转写","意思","收藏"],PH.map(function(w){return[P(w[0]),w[1],w[2],favBtn("p:"+w[0])]}))}},
+{t:"语音听说启蒙",g:"先练耳朵：5 个声调、长短音、送气与否",learn:function(){return'<p>泰语共 <b>5 个声调</b>：<b>中声</b>（平稳中音）、<b>低声</b>（低而平）、<b>降声</b>（由高降低）、<b>高声</b>（中高上扬）、<b>升声</b>（先低后升）。声调是词义的一部分，念错声调意思就变了。</p>'+T(["词","转写","声调","意思"],TP.map(function(w){return[P(w[0]),w[1],w[2],w[3]]}))+
+'<h2>长短音对比</h2>'+T(["长音","短音"],[[P("นา")+" naa 稻田",P("นะ")+" na 语气词"],[P("ตี")+" dtii 打",P("ติ")+" dtì 批评"]])+
+'<h2>送气 / 不送气对比</h2>'+T(["不送气","送气"],[[P("ไก่")+" 鸡",P("ไข่")+" 蛋"],[P("ตี")+" dtii 打",P("ที")+" thii 次"],[P("ปี")+" bpii 年",P("ผี")+" phǐi 鬼"]])+'<p class="note">送气音念时嘴前有一股气流（手放嘴前能感到）；不送气音没有。多听几遍，再去“检测”。</p>'}},
+{t:"辅音字母",g:"认识 44 个辅音：发音、级别（中/高/低）、字母名",learn:letters},
+{t:"元音字母",g:"元音长短成对，掌握书写位置",learn:function(){return'<p>下表以 ก 作“载体”演示 9 对基本元音（转写暂不标声调，声调在阶段 4 学）。</p>'+vlist()+
+'<h2>复合元音与书写位置</h2>'+T(["元音","例词","转写","意思"],[["เ-ีย",P("เสีย"),"sǐa","坏 / 失去"],["เ-ือ",P("เรือ"),"ruea","船"],["-ัว",P("ตัว"),"dtua","身体 / 个"],["ไ- / ใ-",P("ไป"),"bpai","去"],["เ-า",P("เรา"),"rao","我们"],["-ำ",P("ทำ"),"tham","做"]])+
+'<ul><li>写在辅音<b>前</b>：เ แ โ ไ ใ（读音仍在辅音之后）</li><li>写在<b>后</b>：า ะ ；<b>上</b>：ิ ี ึ ื ั ็ ；<b>下</b>：ุ ู</li><li><b>包裹</b>：เ-าะ、เ-ีย 等前后同时有符号</li></ul>'}},
+{t:"拼读规则与声调系统",g:"辅音级别 × 音节死活 × 声调符号 → 声调",learn:function(){return'<p>点格子里的例词可听发音。声调不是单看符号决定，要同时看辅音级别、元音长短和音节死活。</p>'+mxHtml()+'<ul><li><b>活音节</b>：长元音结尾，或以 ง น ม ย ว 收尾；<b>死音节</b>：短元音结尾，或以 ก ด บ 收尾。</li><li>步骤：①看辅音级别 → ②判断活/死、元音长短 → ③有声调符号以“级别+符号”为准。四个声调符号：่ ้ ๊ ๋。</li><li>๊ ๋ 通常用于中辅音。</li><li>特殊：低辅音前加 ห 按高辅音规则，如 '+P("หนู")+'（升声）；อ 引 ย 按中辅音规则，如 '+P("อย่า")+'（低声）。</li></ul>'}},
+{t:"音节与单词读写",g:"见词能读、听音能辨，积累高频词；可进入默写练习",learn:function(){return'<p>词表含声调标记（点泰语可听发音）；点 ☆ 可收藏到生词本。</p>'+T(["泰语","转写","意思","主题","收藏"],V.map(function(w){return[P(w[0]),w[1],w[2],w[3],favBtn("w:"+w[0])]}))+
+'<div class="row center" style="margin-top:12px"><button class="btn" data-dict="v">✍ 进入单词默写</button></div>'},after:function(){}},
+{t:"基础句型与语法",g:"语序、否定、疑问、礼貌语气词、将来/进行",learn:function(){return'<ul><li>语序：主 + 谓 + 宾；动词不变形，无时态词尾变化。</li><li>否定：<b>ไม่</b> + 动词/形容词。疑问：句尾 <b>ไหม</b>；疑问词 <b>อะไร</b>（什么）。</li><li>将来 <b>จะ</b> + 动词；进行 <b>กำลัง</b> + 动词。</li><li>人称：男 ผม / 女 ฉัน（我），คุณ（你），礼貌语气词 ครับ / ค่ะ。</li></ul>'+T(["泰语","转写（略声调）","意思","收藏"],GS.map(function(g){return[P(g[0].replace(/\|/g,"")),g[1],g[2],favBtn("s:"+g[0].replace(/\|/g,""))]}))+'<h2>排序练习（写）</h2><div id="oz"></div>'},after:function(){order($("oz"))}},
+{t:"场景听说对话",g:"问候、点餐、购物：听、跟读、角色扮演",learn:function(){var n=0,h='<label><input type="checkbox" data-slow="1"'+(slow?" checked":"")+'> 慢速播放</label><p class="note">对话转写略去声调。点 🎤 跟读，会按识别结果给相似度（需浏览器支持并授权麦克风）。</p>';
+D.forEach(function(s){h+='<h2>'+s[0]+'</h2>';s[1].forEach(function(l){h+='<div class="line"><span class="note">'+l[0]+'</span> <span class="th2">'+l[1]+'</span> '+favBtn("d:"+l[1])+'<div class="note">'+l[2]+'</div><div>'+l[3]+'</div><div class="row"><button class="btn ghost" data-s="'+l[1]+'">🔊</button><button class="btn ghost" data-m="'+n+'">🎤 跟读</button><span class="note" id="sc'+n+'"></span></div></div>';n++})});return h}},
+{t:"短文阅读与简单写作",g:"读懂告示和小短文，拼写句子",learn:function(){return'<h2>告示</h2>'+T(["泰语","意思"],SG.map(function(s){return[P(s[0]),s[1]]}))+'<h2>短文（词之间不空格，空格只分短语）</h2>'+R.map(function(r){return'<p class="th2">'+P(r[0])+'</p><p class="note">'+r[1]+'</p>'}).join("")+'<h2>排序练习（写）</h2><div id="oz"></div><div class="row center" style="margin-top:12px"><button class="btn" data-dict="g">✍ 进入句子默写</button></div>'},after:function(){order($("oz"))}},
+{t:"复习巩固与综合自测",g:"综合测验 + 错题本 + 生词本",learn:function(){var n=Object.keys(ST.done).length;return'<p>已完成 '+n+' / 9 个阶段（阶段 0–8）。综合测验覆盖阶段 1–8 的题型，达到 75% 视为结业。</p><div class="row"><button class="btn ghost" data-bad="1">错题本（'+ST.bad.length+'）</button><button class="btn ghost" data-favbook="1">生词本（'+Object.keys(ST.fav).length+'）</button><button class="btn ghost" data-dict="f">✍ 默写生词本</button></div><p class="note">建议：错题本每天过一遍；声调规则矩阵（阶段 4）和辅音级别（阶段 2）是最容易反复出错的部分。</p>'}}];
+
+/* ---------- views ---------- */
+function home(){stopL();VIEW="home";var n=0;for(var i=0;i<9;i++)if(ST.done[i])n++;
+var h='<div class="card"><div class="bar"><span>阶段 '+n+' / 9 · 已学字母 '+Object.keys(ST.seen).length+' / 44</span><span>错题 '+ST.bad.length+' · 生词 '+Object.keys(ST.fav).length+'</span></div><div class="pg"><i style="width:'+Math.round(n/9*100)+'%"></i></div></div>';
+h+='<button class="st" data-lis="1"><b>🎧 听读模式</b><small>先读泰语，再读中文意思；词汇、句子、对话、短文全部收录</small></button>';
+STG.forEach(function(s,i){var lk=!ST.free&&i>0&&!ST.done[i-1],d=ST.done[i];
+h+='<button class="st'+(lk?" lk":"")+'" '+(lk?"disabled":'data-go="'+i+'"')+'><b>'+(d?"✅ ":lk?"🔒 ":"▶️ ")+'阶段 '+i+' · '+s.t+'</b><small>'+s.g+(lk?"（完成上一阶段检测后解锁）":"")+'</small></button>'});
+h+='<div class="row center"><button class="btn ghost" data-bad="1">错题本</button><button class="btn ghost" data-favbook="1">生词本</button><button class="btn ghost" data-dict="v">✍ 默写练习</button></div>';
+h+='<div class="row center"><button class="btn ghost" data-free="1">'+(ST.free?"恢复按顺序解锁":"解锁全部（自由学习）")+'</button><button class="btn ghost" data-export="1">导出进度</button><button class="btn ghost" data-import="1">导入进度</button></div>';
+app.innerHTML=h}
+function stage(i,sub){stopL();VIEW="stage";cur=i;var s=STG[i];
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>阶段 '+i+' · '+s.t+'</h2><p class="note l">🎯 '+s.g+'</p>'+
+'<div class="row tabs"><button class="btn'+(sub==="learn"?"":" ghost")+'" data-sub="learn">学习</button><button class="btn'+(sub==="quiz"?"":" ghost")+'" data-sub="quiz">检测</button></div><div id="bd" style="margin-top:12px"></div>';
+if(sub==="learn"){$("bd").innerHTML=s.learn();if(s.after)s.after();if(i<9)$("bd").insertAdjacentHTML("beforeend",'<div class="row center"><button class="btn" data-sub="quiz">学完了，去检测 →</button></div>')}
+else{var g=function(){runQuiz(GEN[i](),i,i===9?0.75:0.7,g)};g()}}
+function letter(i){var x=CL[i];ST.seen[x.l]=1;save();say(x.l+" "+x.w);
+$("dt").innerHTML='<div class="big">'+x.l+'</div><div class="rom">'+x.w+' · 起始音 '+x.s+' · '+x.c+'辅音'+(x.ob?'（已废弃）':'')+'</div><div class="row center"><button class="btn ghost" data-s="'+x.l+' '+x.w+'">🔊 再听</button><button class="btn" data-t="'+i+'">✍ 描红</button></div>';
+var e=document.querySelector('[data-l="'+i+'"]');if(e)e.className="lt sn"}
+function trace(i){var x=CL[i],c=document.createElement("canvas");c.width=300;c.height=300;c.style.cssText="width:100%;max-width:300px;touch-action:none;border:1px solid var(--bd);border-radius:10px;background:var(--bg);display:block;margin:8px auto";
+var g=c.getContext("2d"),dr=0,cs=(getComputedStyle(document.documentElement).getPropertyValue("--ac")||"#0f766e").trim();
+function bg(){g.clearRect(0,0,300,300);g.fillStyle="rgba(127,127,127,.3)";g.font="220px 'Noto Sans Thai','Sarabun',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(x.l,150,160)}
+function pt(e){var r=c.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+c.onpointerdown=function(e){dr=1;var p=pt(e);g.beginPath();g.moveTo(p[0],p[1]);c.setPointerCapture(e.pointerId)};
+c.onpointermove=function(e){if(!dr)return;var p=pt(e);g.strokeStyle=cs;g.lineWidth=8;g.lineCap="round";g.lineJoin="round";g.lineTo(p[0],p[1]);g.stroke()};
+c.onpointerup=function(){dr=0};bg();
+var d=$("dt");d.innerHTML='<div class="rom">用手指或鼠标沿浅色字形描画 '+x.l+'；先看清头部圆圈/弧线的走向，再顺势写其余部分</div>';d.appendChild(c);
+var b=document.createElement("div");b.className="row center";b.innerHTML='<button class="btn ghost">清除重描</button><button class="btn ghost" data-s="'+x.l+' '+x.w+'">🔊</button>';d.appendChild(b);b.firstChild.onclick=bg}
+var LP={on:0,i:0,list:[],tm:0,rep:1,gap:1,src:"all",theme:"all",rnd:0,id:0};
+function stopL(){LP.on=0;LP.id++;clearTimeout(LP.tm);try{speechSynthesis.cancel()}catch(e){}}
+/* 词汇主题分组：tags 对应 V 第 4 列原始主题 */
+var THEMES=[
+ {k:"num",label:"数字",tags:["数字"]},
+ {k:"people",label:"人物 / 家人",tags:["家人","人称/疑问","代词疑问"]},
+ {k:"animal",label:"动物 / 自然",tags:["动物自然"]},
+ {k:"food",label:"饮食",tags:["饮食"]},
+ {k:"body",label:"身体",tags:["身体"]},
+ {k:"color",label:"颜色",tags:["颜色"]},
+ {k:"thing",label:"衣物 / 物品",tags:["衣物物品","物品"]},
+ {k:"place",label:"地点 / 交通",tags:["地点","地点场所","交通方位","方位"]},
+ {k:"time",label:"时间",tags:["时间"]},
+ {k:"verb",label:"动作",tags:["动作","动词/形容词"]},
+ {k:"adj",label:"性质形容词",tags:["性质"]},
+ {k:"other",label:"其他",tags:["连接副词"]}];
+function themeMatch(w,theme){var t=THEMES.find(function(x){return x.k===theme});return !t||t.tags.indexOf(w[3])>=0}
+function themeCount(k){var t=THEMES.find(function(x){return x.k===k});return V.filter(function(w){return t.tags.indexOf(w[3])>=0}).length}
+/* 数字按数值顺序：0–9、十、百、千、万 */
+var NUM_SEQ=["ศูนย์","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า","สิบ","ร้อย","พัน","หมื่น"];
+function numIdx(th){var i=NUM_SEQ.indexOf(th);return i<0?999:i}
+function items(s,theme){var a=[];
+if(s==="vocab"||s==="all"){
+ var words=V.filter(function(w){return s==="all"||themeMatch(w,theme)});
+ var nums=words.filter(function(w){return NUM_SEQ.indexOf(w[0])>=0}).sort(function(x,y){return numIdx(x[0])-numIdx(y[0])});
+ var rest=words.filter(function(w){return NUM_SEQ.indexOf(w[0])<0});
+ nums.concat(rest).forEach(function(w){a.push([w[0],w[2],w[1]])});
 }
+if(s==="sent"||s==="all")GS.forEach(function(g){a.push([g[0].replace(/\|/g,""),g[2],g[1]])});
+if(s==="dialog"||s==="all")DL.forEach(function(l){a.push([l[1],l[3],l[2]])});
+if(s==="text"||s==="all"){R.forEach(function(r){a.push([r[0],r[1],""])});SG.forEach(function(x){a.push([x[0],x[1],""])});PH.forEach(function(p){a.push([p[0],p[2],p[1]])})}
+return a}
+function sp(t,l,r,cb){var d=0,f=function(){if(!d){d=1;cb()}};try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}}
+function lshow(){var it=LP.list[LP.i];if(!it||!$("cur"))return;$("cur").innerHTML='<div class="th2" style="font-size:30px;text-align:center">'+it[0]+'</div><div class="rom">'+it[2]+'</div><div class="zh">'+it[1]+'</div><div class="note" style="text-align:center">'+(LP.i+1)+' / '+LP.list.length+'</div>'}
+function lplay(){if(!LP.on)return;lshow();var id=LP.id,it=LP.list[LP.i],rate=slow?0.6:0.85,g=LP.gap*700,ok=function(){return LP.on&&id===LP.id};
+(function th(n){if(!ok())return;sp(it[0],"th-TH",rate,function(){if(!ok())return;
+if(n>1)LP.tm=setTimeout(function(){th(n-1)},g);
+else LP.tm=setTimeout(function(){if(!ok())return;sp(it[1],"zh-CN",1,function(){if(!ok())return;LP.tm=setTimeout(function(){if(!ok())return;LP.i=(LP.i+1)%LP.list.length;lplay()},g)})},g)})})(LP.rep)}
+function lgo(d){var was=LP.on;stopL();LP.i=(LP.i+d+LP.list.length)%LP.list.length;lshow();if(was){LP.on=1;lplay()}}
+function replay(){var it=LP.list[LP.i];if(!it)return;stopL();var rate=slow?0.6:0.85;
+sp(it[0],"th-TH",rate,function(){sp(it[1],"zh-CN",1,function(){})})}
+function lis(){stopL();VIEW="lis";LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;
+var thOpts='<option value="all">全部主题（'+V.length+'）</option>'+THEMES.map(function(t){return'<option value="'+t.k+'">'+t.label+'（'+themeCount(t.k)+'）</option>'}).join("");
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2><p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="all">全部内容</option><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="next">⏭</button></div>';
+$("ls").value=LP.src;$("lt").value=LP.theme;$("lo").value=LP.rnd;$("lr").value=LP.rep;$("lg").value=LP.gap;$("lw").checked=slow;
+var re=function(){stopL();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;lshow();var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
+["ls","lt","lo","lr","lg","lw"].forEach(function(k){$(k).onchange=re});re()}
+function badBook(){VIEW="bad";app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>错题本</h2><div id="bd"></div>';
+if(!ST.bad.length){$("bd").innerHTML='<div class="card">暂无错题 🎉</div>';return}
+$("bd").innerHTML='<div class="row"><button class="btn" id="rd">重做全部（答对自动移出）</button></div><div class="card">'+ST.bad.map(function(q){return'<div class="line">'+q.p+(q.a?' '+P(q.a):"")+'<div class="note">答案：'+q.c+'</div></div>'}).join("")+'</div>';
+$("rd").onclick=function(){var g=function(){runQuiz(sh(ST.bad),null,1,g)};g()}}
+function favBook(){stopL();VIEW="favbook";var keys=Object.keys(ST.fav);
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>⭐ 生词本（'+keys.length+'）</h2>';
+if(!keys.length){app.innerHTML+='<div class="card">还没有收藏。在词汇、句子或对话旁点 ☆ 即可加入生词本。</div>';return}
+app.innerHTML+='<div class="row center"><button class="btn" data-dict="f">✍ 默写生词本</button><button class="btn ghost" id="cf">清空生词本</button></div><div class="card">'+
+keys.map(function(k){var it=ST.fav[k];return'<div class="line">'+P(it.th)+' <span class="rom">'+it.rom+'</span><div>'+it.zh+'</div><div class="row">'+favBtn(k)+'</div></div>'}).join("")+'</div>';
+$("cf").onclick=function(){if(confirm("确定清空全部生词收藏？")){ST.fav={};save();favBook()}}}
+
+/* ---------- export / import ---------- */
+function exportData(){var blob=new Blob([JSON.stringify(ST,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="thai-course-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importData(file){var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);
+ST.done=Object.assign({},d.done||{});ST.seen=Object.assign({},d.seen||{});ST.fav=Object.assign({},d.fav||{});
+ST.bad=(d.bad||[]).slice(-60);ST.free=!!d.free;save();alert("进度已导入");home()}catch(e){alert("导入失败：文件格式不正确")}};r.readAsText(file)}
+
+app.onclick=function(e){var t=e.target.closest("[data-s],[data-go],[data-home],[data-sub],[data-l],[data-bad],[data-m],[data-free],[data-slow],[data-t],[data-lis],[data-lp],[data-fav],[data-favbook],[data-dict],[data-dp],[data-dc],[data-dn],[data-export],[data-import]");if(!t)return;var d=t.dataset;
+if(d.slow!==undefined){slow=t.checked;return}
+if(d.s!==undefined)say(d.s);
+else if(d.home)home();
+else if(d.go!==undefined)stage(+d.go,"learn");
+else if(d.sub)stage(cur,d.sub);
+else if(d.l!==undefined)letter(+d.l);
+else if(d.t!==undefined)trace(+d.t);
+else if(d.lis)lis();
+else if(d.lp){if(d.lp==="play"){if(!LP.on){LP.on=1;lplay()}}else if(d.lp==="stop")stopL();else if(d.lp==="replay")replay();else lgo(d.lp==="next"?1:-1)}
+else if(d.bad)badBook();
+else if(d.favbook)favBook();
+else if(d.m!==undefined)shadow(+d.m,$("sc"+d.m));
+else if(d.fav!==undefined){toggleFav(d.fav);if(VIEW==="favbook"){favBook()}else{var btn=document.querySelector('[data-fav="'+d.fav+'"]');if(btn)btn.innerHTML=ST.fav[d.fav]?"★":"☆"}}
+else if(d.dict){DC.mode=d.dict;DC.list=dictList(DC.mode);DC.i=0;DC.done=0;dictRender()}
+else if(d.dp){var it=DC.list[DC.i];if(it)say(it.th)}
+else if(d.dc)dictCheck();
+else if(d.dn)dictNext();
+else if(d.export)exportData();
+else if(d.import)$("imp").click();
+else if(d.free){ST.free=!ST.free;save();home()}};
+function toggleFav(key){if(ST.fav[key]){delete ST.fav[key]}else{var it=FAVMAP[key];if(it)ST.fav[key]=it}save()}
+$("imp").onchange=function(){if(this.files[0])importData(this.files[0]);this.value=""};
+$("logoutBtn").onclick=logout;
+// 未登录前停留在登录框；登录/注册成功后由 enterApp() 进入首页
 </script>
 </body>
 </html>
-
