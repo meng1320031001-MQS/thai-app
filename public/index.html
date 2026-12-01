@@ -48,7 +48,7 @@ ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
 .fb-bad{background:color-mix(in srgb,var(--bad) 15%,var(--card));border:1px solid var(--bad)}
 .topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;gap:10px}
 .topbar h1{margin:0;font-size:18px}
-.hidden{display:none}
+.hidden{display:none!important}
 /* 登录遮罩 */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:9999}
 .modal-box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:22px}
@@ -99,7 +99,7 @@ function doAuth(){var u=$("inpUser").value.trim(),p=$("inpPwd").value.trim();if(
 $("lgMsg").textContent="请稍候…";
 if(authMode==="reg"){api("/register",{username:u,password:p,code:$("inpCode").value.trim()}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"注册失败";return}username=u;ST=freshST();save();enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}
 else{api("/login",{username:u,password:p}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"登录失败";return}username=u;var prog={},wl=[];try{prog=JSON.parse((d.data&&d.data.progress)||"{}")}catch(e){}try{wl=JSON.parse((d.data&&d.data.wrongList)||"[]")}catch(e){}mergeST(prog);if((!Array.isArray(ST.bad)||!ST.bad.length)&&Array.isArray(wl))ST.bad=wl.slice(-60);enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}}
-function enterApp(){$("loginModal").classList.add("hidden");$("main").classList.remove("hidden");$("whoName").textContent="👤 "+username;home()}
+function enterApp(){$("lgMsg").textContent="";$("loginModal").classList.add("hidden");$("main").classList.remove("hidden");$("whoName").textContent="👤 "+username;home()}
 function logout(){api("/saveProgress",{username:username,progress:JSON.stringify(ST),wrongList:JSON.stringify(ST.bad||[])}).finally(function(){username=null;ST=freshST();$("main").classList.add("hidden");$("loginModal").classList.remove("hidden");$("inpPwd").value="";$("lgMsg").textContent=""})}
 function P(t){return '<span class="pl" data-s="'+t+'">'+t+' 🔊</span>'}
 function T(h,rows){return '<div class="wrap"><table><tr>'+h.map(function(x){return'<th>'+x+'</th>'}).join("")+'</tr>'+rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'}
