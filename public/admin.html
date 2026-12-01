@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学员管理 · 泰语学习平台</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2028;--card2:#222a34;--tx:#e8edf3;--mu:#8b98a8;--ac:#4ec9a0;--bd:#2c3644;--bad:#ff6b6b;--warn:#ffb454}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:18px}
+.loginbox{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:24px}
+.loginbox h1{text-align:center;margin-bottom:16px}
+input{width:100%;padding:11px 12px;margin:6px 0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px;outline:none}
+input:focus{border-color:var(--ac)}
+button{padding:9px 14px;border:1px solid var(--bd);border-radius:9px;background:var(--card2);color:var(--tx);cursor:pointer;font-size:14px}
+button:hover{border-color:var(--ac)}
+button.primary{background:var(--ac);color:#06231b;border-color:var(--ac);font-weight:600;width:100%;padding:11px}
+button.del{color:var(--bad);border-color:#4a2a2a}
+button.del:hover{background:#3a2222}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.stat .n{font-size:26px;font-weight:700;color:var(--ac)}
+.stat .l{font-size:12px;color:var(--mu);margin-top:2px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{background:var(--card2);color:var(--mu);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#1e2731}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;background:#243039;color:var(--mu)}
+.tag.new{background:#1e3a2f;color:var(--ac)}
+.tag.on{background:#1e3a2f;color:var(--ac)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--mu)}
+.empty{padding:40px;text-align:center;color:var(--mu)}
+.msg{color:var(--bad);font-size:13px;min-height:18px;text-align:center}
+.tblwrap{overflow-x:auto}
+.note{margin-top:16px;font-size:12px;color:var(--mu);line-height:1.9}
+@media(max-width:600px){body{padding:12px}th,td{padding:8px 9px;font-size:13px}}
+</style>
+</head>
+<body>
+
+<div class="loginbox" id="loginBox">
+  <h1>🔐 学员管理</h1>
+  <input id="keyInp" type="password" placeholder="管理员密码" autocomplete="current-password">
+  <div class="msg" id="loginMsg"></div>
+  <button class="primary" onclick="load()">进入后台</button>
+</div>
+
+<div class="wrap hidden" id="panel">
+  <h1>👥 学员管理</h1>
+  <div class="sub" id="subline">正在加载…</div>
+
+  <div class="stats">
+    <div class="stat"><div class="n" id="sTotal">–</div><div class="l">累计注册账号</div></div>
+    <div class="stat"><div class="n" id="sToday">–</div><div class="l">今天新注册</div></div>
+    <div class="stat"><div class="n" id="sActive">–</div><div class="l">最近 7 天登录过</div></div>
+    <div class="stat"><div class="n" id="sReg">–</div><div class="l">注册状态</div></div>
+  </div>
+
+  <div class="bar">
+    <button onclick="load()">🔄 刷新</button>
+    <button onclick="toggleAuto(this)">⏱ 自动刷新：关</button>
+    <span class="mono" id="ts"></span>
+  </div>
+
+  <div class="tblwrap">
+    <table id="tbl">
+      <thead><tr>
+        <th>账号</th><th>注册时间</th><th>最近登录</th><th>已学条目</th><th>收藏</th><th>错题</th><th>登录 IP</th><th>操作</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty hidden" id="empty">还没有人注册</div>
+  </div>
+
+  <div class="note">
+    · 账号名是朋友自己起的，看名字基本能认出是谁；不认识的账号可以直接删掉。<br>
+    · 「登录 IP」可以大致判断人在哪个地区（运营商 NAT 会变化，仅供参考）。<br>
+    · 想彻底挡住陌生人：在 Render → Environment 里加 <b>INVITE_CODE</b>（注册需邀请码），再加 <b>ADMIN_KEY</b>（本页密码）。
+  </div>
+</div>
+
+<script>
+var KEY = sessionStorage.getItem('thaiAdminKey') || '';
+var timer = null;
+
+function $(id){return document.getElementById(id)}
+function fmt(k){return encodeURIComponent(k)}
+
+function load(){
+  if(!KEY){KEY=$('keyInp').value.trim();}
+  if(!KEY){$('loginMsg').textContent='请输入管理员密码';return}
+  fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,action:'list'})})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(!d||d.code!==0){
+        sessionStorage.removeItem('thaiAdminKey');
+        $('loginMsg').textContent=(d&&d.msg)||'验证失败';
+        $('loginBox').classList.remove('hidden');
+        $('panel').classList.add('hidden');
+        return;
+      }
+      sessionStorage.setItem('thaiAdminKey',KEY);
+      $('loginBox').classList.add('hidden');
+      $('panel').classList.remove('hidden');
+      render(d.data);
+    })
+    .catch(function(){$('loginMsg').textContent='网络错误，请重试'});
+}
+
+function render(d){
+  var users = d.users||[];
+  $('sTotal').textContent = d.total;
+  $('sToday').textContent = d.todayNew;
+  $('sReg').textContent = d.registerOpen ? (d.inviteOn?'邀请码':'开放') : '已关闭';
+
+  var now = new Date();
+  var week = 0;
+  users.forEach(function(u){
+    if(u.last_active && u.last_active!=='—'){
+      var t = new Date(u.last_active.replace(' ','T'));
+      if(!isNaN(t) && (now-t) < 7*86400000) week++;
+    }
+  });
+  $('sActive').textContent = week;
+  $('subline').textContent = users.length ? ('共 '+users.length+' 位学员') : '暂时还没有人注册';
+
+  var p = new Date();
+  function two(n){return String(n).padStart(2,'0')}
+  $('ts').textContent = '更新于 '+two(p.getHours())+':'+two(p.getMinutes())+':'+two(p.getSeconds());
+
+  var tb = $('tbody');
+  tb.innerHTML='';
+  if(!users.length){$('empty').classList.remove('hidden');return}
+  $('empty').classList.add('hidden');
+
+  var today = now.getFullYear()+'-'+two(now.getMonth()+1)+'-'+two(now.getDate());
+  users.forEach(function(u){
+    var tr = document.createElement('tr');
+    var isNew = (u.created_at||'').slice(0,10)===today;
+    tr.innerHTML =
+      '<td><b>'+esc(u.username)+'</b>'+(isNew?' <span class="tag new">今天</span>':'')+'</td>'+
+      '<td class="mono">'+esc(u.created_at)+'</td>'+
+      '<td class="mono">'+esc(u.last_active)+'</td>'+
+      '<td>'+u.done+'</td><td>'+u.fav+'</td><td>'+u.bad+'</td>'+
+      '<td class="mono">'+esc(u.ip)+'</td>'+
+      '<td><button class="del">删除</button></td>';
+    tr.querySelector('button').onclick = function(){
+      if(!confirm('确定删除账号「'+u.username+'」？该学员进度会一起消失，无法恢复。'))return;
+      fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:KEY,action:'delete',username:u.username})})
+        .then(function(r){return r.json()})
+        .then(function(x){
+          if(x&&x.code===0){load()}else{alert((x&&x.msg)||'删除失败')}
+        });
+    };
+    tb.appendChild(tr);
+  });
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+function toggleAuto(btn){
+  if(timer){clearInterval(timer);timer=null;btn.textContent='⏱ 自动刷新：关';}
+  else{timer=setInterval(load,30000);btn.textContent='⏱ 自动刷新：开（30s）';}
+}
+
+$('keyInp').addEventListener('keydown',function(e){if(e.key==='Enter')load()});
+if(KEY){load()}
+</script>
+</body>
+</html>
