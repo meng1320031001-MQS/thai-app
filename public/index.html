@@ -1,1 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泰语学习</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:#f5f7fa;padding:16px}
+.login-box{max-width:420px;margin:30px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 12px #00000015}
+h2{text-align:center;margin-bottom:20px}
+input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;margin-top:8px;cursor:pointer}
+.btn-gray{background:#888}
+.tab{display:flex;gap:8px;margin-bottom:16px}
+.tab button{flex:1;padding:10px;border:1px solid #2563eb;background:#fff;color:#2563eb;border-radius:8px;cursor:pointer}
+.tab button.active{background:#2563eb;color:white}
+.container{display:none}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card{background:#fff;padding:16px;border-radius:10px;margin:10px 0;box-shadow:0 1px 6px #00000010}
+.letter{font-size:42px;text-align:center;padding:12px}
+.btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.btns button{padding:8px 14px;border-radius:6px;border:none;background:#2563eb;color:#fff}
+</style>
+</head>
+<body>
+
+<div class="login-box" id="loginBox">
+  <h2>泰语学习系统</h2>
+  <div class="tab">
+    <button class="active" onclick="switchTab('login')">登录</button>
+    <button onclick="switchTab('reg')">注册</button>
+  </div>
+  <div id="loginForm">
+    <input id="user" placeholder="用户名">
+    <input id="pwd" type="password" placeholder="密码">
+    <button class="btn" onclick="login()">登录</button>
+  </div>
+  <div id="regForm" style="display:none">
+    <input id="userR" placeholder="用户名">
+    <input id="pwdR" type="password" placeholder="密码">
+    <button class="btn" onclick="register()">注册</button>
+  </div>
+</div>
+
+<div class="container" id="main">
+  <div class="head">
+    <h3>泰语课程</h3>
+    <button class="btn btn-gray" onclick="logout()">退出登录</button>
+  </div>
+  <div class="card">
+    <div class="letter">ก</div>
+    <div class="btns">
+      <button onclick="playSound('ก')">播放发音</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let username = "";
+let progress = {};
+let wrongList = [];
+const apiUrl = "";
+
+function switchTab(t){
+  document.querySelectorAll('.tab button').forEach(b=>b.classList.remove('active'))
+  event.target.classList.add('active')
+  document.getElementById('loginForm').style.display = t==='login'?'block':'none'
+  document.getElementById('regForm').style.display = t==='reg'?'block':'none'
+}
+
+async function register(){
+  let u = document.getElementById('userR').value.trim()
+  let p = document.getElementById('pwdR').value.trim()
+  if(!u||!p) return alert('账号密码不能为空')
+  let res = await fetch(apiUrl+'/register',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:u,password:p})
+  })
+  let d = await res.json()
+  alert(d.msg)
+}
+
+async function login(){
+  let u = document.getElementById('user').value.trim()
+  let p = document.getElementById('pwd').value.trim()
+  if(!u||!p) return alert('账号密码不能为空')
+  let res = await fetch(apiUrl+'/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:u,password:p})
+  })
+  let d = await res.json()
+  if(d.code===0){
+    username = u
+    progress = JSON.parse(d.data.progress)
+    wrongList = JSON.parse(d.data.wrongList)
+    document.getElementById('loginBox').style.display='none'
+    document.getElementById('main').style.display='block'
+  }else{
+    alert(d.msg)
+  }
+}
+
+async function saveProgress(){
+  await fetch(apiUrl+'/saveProgress',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username,progress:JSON.stringify(progress),wrongList:JSON.stringify(wrongList)})
+  })
+}
+
+function logout(){
+  username=""
+  document.getElementById('loginBox').style.display='block'
+  document.getElementById('main').style.display='none'
+}
+
+function playSound(text){
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'th-TH';
+  speechSynthesis.speak(utter);
+}
+</script>
+</body>
+</html>
 
