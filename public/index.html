@@ -75,6 +75,20 @@ ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
     <input class="lg-input hidden" id="inpCode" placeholder="邀请码（向管理员索取）">
     <div class="lg-msg" id="lgMsg"></div>
     <button class="btn lg-btn" id="btnAuth" onclick="doAuth()">登录</button>
+    <div id="fgRow" style="text-align:center;margin-top:12px">
+      <a href="javascript:;" onclick="openForgot()" style="color:var(--mu);font-size:13px;text-decoration:underline">忘记密码？</a>
+    </div>
+  </div>
+</div>
+<div class="modal hidden" id="forgotModal">
+  <div class="modal-box">
+    <h2>🔑 找回密码</h2>
+    <p class="note" style="text-align:center;margin:6px 0 10px">填账号 + 你想用的新密码，提交后由管理员批准，批准后直接用新密码登录。</p>
+    <input class="lg-input" id="fgUser" placeholder="你的账号" autocomplete="username">
+    <input class="lg-input" id="fgPwd" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+    <div class="lg-msg" id="fgMsg"></div>
+    <button class="btn lg-btn" onclick="doForgot()">提交申请</button>
+    <button class="btn ghost lg-btn" onclick="closeForgot()">返回登录</button>
   </div>
 </div>
 <main id="main" class="hidden">
@@ -94,12 +108,16 @@ function mergeST(d){d=d||{};ST.done=Object.assign({},d.done||{});ST.seen=Object.
 function api(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})}).then(function(r){return r.json()})}
 function save(){if(!username)return;clearTimeout(saveTimer);saveTimer=setTimeout(function(){api("/saveProgress",{username:username,progress:JSON.stringify(ST),wrongList:JSON.stringify(ST.bad||[])}).catch(function(){})},400)}
 /* ---------- 登录 / 注册 / 退出 ---------- */
-function switchAuth(m){authMode=m;$("tabLogin").className=m==="login"?"on":"";$("tabReg").className=m==="reg"?"on":"";$("btnAuth").textContent=m==="login"?"登录":"注册";$("lgMsg").textContent="";$("inpCode").className="lg-input"+(m==="reg"?"":" hidden")}
+function switchAuth(m){authMode=m;$("tabLogin").className=m==="login"?"on":"";$("tabReg").className=m==="reg"?"on":"";$("btnAuth").textContent=m==="login"?"登录":"注册";$("lgMsg").textContent="";$("inpCode").className="lg-input"+(m==="reg"?"":" hidden");$("fgRow").className=m==="login"?"":"hidden"}
+/* ---------- 找回密码 ---------- */
+function openForgot(){$("fgUser").value=$("inpUser").value.trim();$("fgPwd").value="";var m=$("fgMsg");m.style.color="var(--bad)";m.textContent="";$("forgotModal").classList.remove("hidden")}
+function closeForgot(){$("forgotModal").classList.add("hidden")}
+function doForgot(){var u=$("fgUser").value.trim(),p=$("fgPwd").value.trim(),m=$("fgMsg");if(!u){m.textContent="请输入账号";return}if(p.length<6){m.textContent="新密码至少 6 位";return}m.style.color="var(--bad)";m.textContent="提交中…";api("/forgot",{username:u,newPassword:p}).then(function(d){if(!d||d.code!==0){m.textContent=(d&&d.msg)||"提交失败";return}m.style.color="var(--ac)";m.textContent=(d.msg||"申请已提交")}).catch(function(){m.textContent="网络错误，请重试"})}
 function doAuth(){var u=$("inpUser").value.trim(),p=$("inpPwd").value.trim();if(!u||!p){$("lgMsg").textContent="账号密码不能为空";return}
 $("lgMsg").textContent="请稍候…";
 if(authMode==="reg"){api("/register",{username:u,password:p,code:$("inpCode").value.trim()}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"注册失败";return}username=u;ST=freshST();save();enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}
 else{api("/login",{username:u,password:p}).then(function(d){if(!d||d.code!==0){$("lgMsg").textContent=(d&&d.msg)||"登录失败";return}username=u;var prog={},wl=[];try{prog=JSON.parse((d.data&&d.data.progress)||"{}")}catch(e){}try{wl=JSON.parse((d.data&&d.data.wrongList)||"[]")}catch(e){}mergeST(prog);if((!Array.isArray(ST.bad)||!ST.bad.length)&&Array.isArray(wl))ST.bad=wl.slice(-60);enterApp()}).catch(function(){$("lgMsg").textContent="网络错误，请重试"})}}
-function enterApp(){$("lgMsg").textContent="";$("loginModal").classList.add("hidden");$("main").classList.remove("hidden");$("whoName").textContent="👤 "+username;home()}
+function enterApp(){$("lgMsg").textContent="";$("loginModal").classList.add("hidden");$("forgotModal").classList.add("hidden");$("main").classList.remove("hidden");$("whoName").textContent="👤 "+username;home()}
 function logout(){api("/saveProgress",{username:username,progress:JSON.stringify(ST),wrongList:JSON.stringify(ST.bad||[])}).finally(function(){username=null;ST=freshST();$("main").classList.add("hidden");$("loginModal").classList.remove("hidden");$("inpPwd").value="";$("lgMsg").textContent=""})}
 function P(t){return '<span class="pl" data-s="'+t+'">'+t+' 🔊</span>'}
 function T(h,rows){return '<div class="wrap"><table><tr>'+h.map(function(x){return'<th>'+x+'</th>'}).join("")+'</tr>'+rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+c+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'}
