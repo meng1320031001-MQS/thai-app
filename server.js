@@ -91,6 +91,15 @@ async function initDb() {
       last_active TEXT,
       ip TEXT
     )`);
+    // 找回密码申请：用户提交新密码，管理员批准后生效
+    await all(`CREATE TABLE IF NOT EXISTS resets (
+      id SERIAL PRIMARY KEY,
+      username TEXT NOT NULL,
+      newpass TEXT NOT NULL,
+      ip TEXT,
+      created_at TEXT,
+      handled INTEGER DEFAULT 0
+    )`);
     console.log('数据库已连接：Postgres（数据永久保存）');
   } else {
     const sqlite3 = require('sqlite3');
@@ -110,6 +119,14 @@ async function initDb() {
     for (const col of ['created_at', 'last_active', 'ip']) {
       try { await run(`ALTER TABLE users ADD COLUMN ${col} TEXT`); } catch (e) { }
     }
+    await run(`CREATE TABLE IF NOT EXISTS resets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL,
+      newpass TEXT NOT NULL,
+      ip TEXT,
+      created_at TEXT,
+      handled INTEGER DEFAULT 0
+    )`);
     console.log('数据库已连接：本地 SQLite（重新部署会清空）');
   }
 }
@@ -160,6 +177,24 @@ app.post('/login', wrap(async (req, res) => {
   });
 }));
 
+/* ================= 找回密码（提交申请，管理员批准后生效） ================= */
+app.post('/forgot', wrap(async (req, res) => {
+  const { username, newPassword } = req.body || {};
+  const u = String(username || '').trim();
+  const p = String(newPassword || '').trim();
+  if (!u) return bad(res, '请输入账号');
+  if (p.length < 6) return bad(res, '新密码至少 6 位');
+  const row = await one(`SELECT id,username FROM users WHERE username = ?`, [u]);
+  if (!row) return bad(res, '账号不存在，请检查拼写；没有账号的话用邀请码注册');
+  // 同一账号只保留最新一条待处理申请，避免刷屏
+  await run(`DELETE FROM resets WHERE username = ? AND handled = 0`, [u]);
+  await run(
+    `INSERT INTO resets (username,newpass,ip,created_at,handled) VALUES (?,?,?,?,0)`,
+    [row.username, hash(p), clientIp(req), nowStr()]
+  );
+  ok(res, { msg: '申请已提交，等管理员批准后即可用新密码登录' });
+}));
+
 /* ================= 保存进度 ================= */
 app.post('/saveProgress', wrap(async (req, res) => {
   const { username, progress, wrongList } = req.body || {};
@@ -179,7 +214,52 @@ app.post('/admin/api', wrap(async (req, res) => {
   if (action === 'delete') {
     if (!username) return bad(res, '缺少账号');
     await run(`DELETE FROM users WHERE username = ?`, [username]);
+    await run(`DELETE FROM resets WHERE username = ?`, [username]);
     return ok(res, { msg: '已删除 ' + username });
+  }
+
+  // 待处理的找回密码申请
+  if (action === 'resets') {
+    const rs = await all(`SELECT id,username,ip,created_at FROM resets WHERE handled = 0 ORDER BY id DESC`);
+    return ok(res, { data: { resets: rs || [] } });
+  }
+
+  // 批准：把用户密码改成申请时填的新密码
+  if (action === 'approveReset') {
+    const id = Number(req.body.id);
+    if (!id) return bad(res, '缺少申请编号');
+    const r = await one(`SELECT * FROM resets WHERE id = ? AND handled = 0`, [id]);
+    if (!r) return bad(res, '申请不存在或已处理');
+    const np = r.newpass || r.newPass;
+    if (!np) return bad(res, '申请数据不完整');
+    await run(`UPDATE users SET password = ? WHERE username = ?`, [np, r.username]);
+    await run(`UPDATE resets SET handled = 1 WHERE username = ?`, [r.username]);
+    return ok(res, { msg: '已批准：' + r.username + ' 的密码已更新' });
+  }
+
+  // 拒绝：不作改动
+  if (action === 'rejectReset') {
+    const id = Number(req.body.id);
+    if (!id) return bad(res, '缺少申请编号');
+    await run(`UPDATE resets SET handled = 2 WHERE id = ?`, [id]);
+    return ok(res, { msg: '已忽略该申请' });
+  }
+
+  // 管理员直接重置某账号密码（留空则生成随机 6 位）
+  if (action === 'resetPwd') {
+    if (!username) return bad(res, '缺少账号');
+    const target = await one(`SELECT id FROM users WHERE username = ?`, [username]);
+    if (!target) return bad(res, '账号不存在');
+    let np = String(req.body.newPassword || '').trim();
+    if (!np) {
+      const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+      np = '';
+      for (let i = 0; i < 6; i++) np += chars[crypto.randomInt(0, chars.length)];
+    }
+    if (np.length < 6) return bad(res, '新密码至少 6 位');
+    await run(`UPDATE users SET password = ? WHERE username = ?`, [hash(np), username]);
+    await run(`UPDATE resets SET handled = 1 WHERE username = ?`, [username]);
+    return ok(res, { password: np, msg: '密码已重置' });
   }
 
   const rows = await all(`SELECT username,created_at,last_active,ip,progress,wrongList FROM users ORDER BY id DESC`);
@@ -202,11 +282,14 @@ app.post('/admin/api', wrap(async (req, res) => {
       bad: Array.isArray(wl) ? wl.length : (Array.isArray(pr.bad) ? pr.bad.length : 0)
     };
   });
+  const pendingRow = await one(`SELECT COUNT(*) AS n FROM resets WHERE handled = 0`);
+  const pendingResets = Number((pendingRow && (pendingRow.n || pendingRow.count)) || 0);
   ok(res, {
     data: {
       users,
       total: users.length,
       todayNew,
+      pendingResets,
       inviteOn: !!INVITE_CODE,
       registerOpen: OPEN_REGISTER,
       storage: USE_PG ? 'postgres' : 'sqlite'
