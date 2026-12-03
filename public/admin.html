@@ -163,7 +163,7 @@ function render(d){
     var tr = document.createElement('tr');
     var isNew = (u.created_at||'').slice(0,10)===today;
     tr.innerHTML =
-      '<td><b>'+esc(u.username)+'</b>'+(isNew?' <span class="tag new">今天</span>':'')+'</td>'+
+      '<td><b>'+esc(u.username)+'</b>'+(isNew?' <span class="tag new">今天</span>':'')+(u.email?' <span class="tag">📧 已绑</span>':' <span class="tag">无邮箱</span>')+'</td>'+
       '<td class="mono">'+esc(u.created_at)+'</td>'+
       '<td class="mono">'+esc(u.last_active)+'</td>'+
       '<td>'+u.done+'</td><td>'+u.fav+'</td><td>'+u.bad+'</td>'+
