@@ -60,6 +60,43 @@ ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
 .lg-msg{color:var(--bad);font-size:14px;min-height:18px;margin:6px 0}
 .lg-btn{width:100%;margin-top:8px}
 .who{font-size:13px;color:var(--mu)}
+/* ===== 改版：高端排版与配图 ===== */
+main{max-width:960px}
+@media(max-width:640px){main{padding:12px}}
+.sec-t{display:flex;align-items:baseline;gap:8px;margin:22px 2px 12px;font-size:16px;font-weight:700}
+.sec-t small{color:var(--mu);font-weight:400;font-size:12px}
+.hero{position:relative;border-radius:22px;overflow:hidden;margin:4px 0 18px;min-height:196px;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;color:#fff;box-shadow:0 12px 30px rgba(15,118,110,.18)}
+.hero::before{content:"";position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=1000&q=60') center/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,22,.12) 0%,rgba(10,20,22,.8) 100%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{margin:0 0 6px;font-size:24px;letter-spacing:.5px}
+.hero p{margin:0;opacity:.92;font-size:14px;line-height:1.6}
+.hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:12px}
+.tg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:720px){.tg-grid{grid-template-columns:repeat(3,1fr)}}
+.tg{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--bd);border-radius:18px;overflow:hidden;cursor:pointer;text-align:left;padding:0;transition:transform .15s,box-shadow .15s;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.tg:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.tg .thumb{height:92px;display:flex;align-items:center;justify-content:center;font-size:40px;background:var(--bg)}
+.tg .thumb img{width:100%;height:100%;object-fit:cover}
+.tg .tg-b{padding:12px 14px}
+.tg .tg-b b{font-size:15px;display:block}
+.tg .tg-b small{color:var(--mu);font-size:12px}
+.stg{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;text-align:left;color:var(--tx);width:100%}
+.stg.lk{opacity:.5}
+.stg .no{flex:0 0 38px;height:38px;border-radius:12px;background:var(--bg);color:var(--ac);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px}
+.stg .tx{flex:1}
+.stg .tx b{display:block;font-size:15px}
+.stg .tx small{color:var(--mu);font-size:12px}
+.cta{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,var(--ac),#0d9488);color:#fff;border-radius:18px;padding:18px 20px;margin:18px 0;cursor:pointer;border:0;width:100%;text-align:left}
+.cta .ic{font-size:30px}
+.cta b{display:block;font-size:17px}
+.cta small{opacity:.9;font-size:13px}
+.toolrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.toolrow .btn{font-size:13px;padding:8px 12px}
+.lis-banner{height:88px;border-radius:18px;overflow:hidden;position:relative;margin:10px 0}
+.lis-banner img{width:100%;height:100%;object-fit:cover}
+.lis-banner .ph{height:100%;display:flex;align-items:center;justify-content:center;font-size:38px;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -2119,13 +2156,21 @@ D.forEach(function(s){h+='<h2>'+s[0]+'</h2>';s[1].forEach(function(l){h+='<div c
 
 /* ---------- views ---------- */
 function home(){stopL();VIEW="home";var n=0;for(var i=0;i<9;i++)if(ST.done[i])n++;
-var h='<div class="card"><div class="bar"><span>阶段 '+n+' / 9 · 已学字母 '+Object.keys(ST.seen).length+' / 44</span><span>错题 '+ST.bad.length+' · 生词 '+Object.keys(ST.fav).length+'</span></div><div class="pg"><i style="width:'+Math.round(n/9*100)+'%"></i></div></div>';
-h+='<button class="st" data-lis="1"><b>🎧 听读模式</b><small>先读泰语，再读中文意思；词汇、句子、对话、短文全部收录</small></button>';
-STG.forEach(function(s,i){var lk=!ST.free&&i>0&&!ST.done[i-1],d=ST.done[i];
-h+='<button class="st'+(lk?" lk":"")+'" '+(lk?"disabled":'data-go="'+i+'"')+'><b>'+(d?"✅ ":lk?"🔒 ":"▶️ ")+'阶段 '+i+' · '+s.t+'</b><small>'+s.g+(lk?"（完成上一阶段检测后解锁）":"")+'</small></button>'});
-h+='<div class="row center"><button class="btn ghost" data-bad="1">错题本</button><button class="btn ghost" data-favbook="1">生词本</button><button class="btn ghost" data-dict="v">✍ 默写练习</button></div>';
-h+='<div class="row center"><button class="btn ghost" data-free="1">'+(ST.free?"恢复按顺序解锁":"解锁全部（自由学习）")+'</button><button class="btn ghost" data-export="1">导出进度</button><button class="btn ghost" data-import="1">导入进度</button></div>';
-app.innerHTML=h}
+var hero='<div class="hero"><h1>🇹🇭 泰语零基础学习平台</h1><p>从字母、声调到日常对话，按主题积累高频词汇，听说读写一步步跟上。</p><div class="chips"><span class="chip">阶段 '+n+' / 9</span><span class="chip">字母 '+Object.keys(ST.seen).length+' / 44</span><span class="chip">词汇 '+V.length+'</span><span class="chip">生词 '+Object.keys(ST.fav).length+'</span></div></div>';
+var cta='<button class="cta" data-lis="1"><span class="ic">🎧</span><span><b>听读模式</b><small>先读泰语再读中文；词汇、句子、对话、短文全部收录</small></span></button>';
+var grid='<div class="sec-t">按主题学词汇 <small>点击卡片直接进入该主题听读</small></div><div class="tg-grid">'+THEMES.map(function(t){
+ var img=THEME_IMG[t.k],em=THEME_EMOJI[t.k],cnt=themeCount(t.k);
+ var thumb=img?'<img src="'+img+'" alt="'+t.label+'" loading="lazy">':'<span>'+em+'</span>';
+ return '<button class="tg" data-theme="'+t.k+'"><div class="thumb">'+thumb+'</div><div class="tg-b"><b>'+t.label+'</b><small>'+cnt+' 词</small></div></button>';
+}).join('')+'</div>';
+var stages='<div class="sec-t">课程阶段 <small>完成上一阶段检测后解锁下一阶段</small></div>'+STG.map(function(s,i){
+ var lk=!ST.free&&i>0&&!ST.done[i-1],d=ST.done[i],lock=lk?" lk":"";
+ var attr=lk?"disabled":'data-go="'+i+'"';
+ var ic=d?"✅ ":lk?"🔒 ":"▶️ ";
+ return '<button class="stg'+lock+'" '+attr+'><div class="no">'+String(i+1).padStart(2,"0")+'</div><div class="tx"><b>'+ic+'阶段 '+i+' · '+s.t+'</b><small>'+s.g+(lk?"（完成上一阶段检测后解锁）":"")+'</small></div></button>';
+}).join('');
+var tools='<div class="toolrow"><button class="btn ghost" data-bad="1">错题本（'+ST.bad.length+'）</button><button class="btn ghost" data-favbook="1">生词本</button><button class="btn ghost" data-dict="v">✍ 默写练习</button><button class="btn ghost" data-free="1">'+(ST.free?"按顺序解锁":"自由学习")+'</button><button class="btn ghost" data-export="1">导出进度</button><button class="btn ghost" data-import="1">导入进度</button></div>';
+app.innerHTML=hero+cta+grid+stages+tools}
 function stage(i,sub){stopL();VIEW="stage";cur=i;var s=STG[i];
 app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>阶段 '+i+' · '+s.t+'</h2><p class="note l">🎯 '+s.g+'</p>'+
 '<div class="row tabs"><button class="btn'+(sub==="learn"?"":" ghost")+'" data-sub="learn">学习</button><button class="btn'+(sub==="quiz"?"":" ghost")+'" data-sub="quiz">检测</button></div><div id="bd" style="margin-top:12px"></div>';
@@ -2159,6 +2204,19 @@ var THEMES=[
  {k:"verb",label:"动作",tags:["动作","动词/形容词"]},
  {k:"adj",label:"性质形容词",tags:["性质"]},
  {k:"other",label:"其他",tags:["连接副词"]}];
+/* 主题配图（Pexels/Unsplash 免费可商用）；无实拍图的主题用渐变 emoji 兜底 */
+var THEME_IMG={
+ people:"https://images.pexels.com/photos/3094230/pexels-photo-3094230.jpeg?auto=compress&cs=tinysrgb&w=400",
+ animal:"https://images.pexels.com/photos/1490908/pexels-photo-1490908.jpeg?auto=compress&cs=tinysrgb&w=400",
+ food:"https://images.pexels.com/photos/1099680/pexels-photo-1099680.jpeg?auto=compress&cs=tinysrgb&w=400",
+ color:"https://images.pexels.com/photos/3094799/pexels-photo-3094799.jpeg?auto=compress&cs=tinysrgb&w=400",
+ thing:"https://images.pexels.com/photos/994523/pexels-photo-994523.jpeg?auto=compress&cs=tinysrgb&w=400",
+ place:"https://images.pexels.com/photos/1591373/pexels-photo-1591373.jpeg?auto=compress&cs=tinysrgb&w=400",
+ time:"https://images.pexels.com/photos/414612/pexels-photo-414612.jpeg?auto=compress&cs=tinysrgb&w=400",
+ verb:"https://images.pexels.com/photos/863988/pexels-photo-863988.jpeg?auto=compress&cs=tinysrgb&w=400",
+ adj:"https://images.pexels.com/photos/1174732/pexels-photo-1174732.jpeg?auto=compress&cs=tinysrgb&w=400",
+ other:"https://images.pexels.com/photos/1370295/pexels-photo-1370295.jpeg?auto=compress&cs=tinysrgb&w=400"};
+var THEME_EMOJI={num:"🔢",people:"👨‍👩‍👧",animal:"🐾",food:"🍜",body:"🤚",color:"🎨",thing:"👕",place:"🚗",time:"⏰",verb:"🏃",adj:"✨",other:"📚"};
 function themeMatch(w,theme){var t=THEMES.find(function(x){return x.k===theme});return !t||t.tags.indexOf(w[3])>=0}
 function themeCount(k){var t=THEMES.find(function(x){return x.k===k});return V.filter(function(w){return t.tags.indexOf(w[3])>=0}).length}
 /* 数字按数值顺序：0–9、十、百、千、万 */
@@ -2186,7 +2244,9 @@ function replay(){var it=LP.list[LP.i];if(!it)return;stopL();var rate=slow?0.6:0
 sp(it[0],"th-TH",rate,function(){sp(it[1],"zh-CN",1,function(){})})}
 function lis(){stopL();VIEW="lis";LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;
 var thOpts='<option value="all">全部主题（'+V.length+'）</option>'+THEMES.map(function(t){return'<option value="'+t.k+'">'+t.label+'（'+themeCount(t.k)+'）</option>'}).join("");
-app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2><p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="all">全部内容</option><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="next">⏭</button></div>';
+var th=THEMES.find(function(x){return x.k===LP.theme});var banner="";
+if(th){var im=THEME_IMG[LP.theme],em=THEME_EMOJI[LP.theme];banner='<div class="lis-banner">'+(im?'<img src="'+im+'" alt="'+th.label+'" loading="lazy">':'<div class="ph">'+em+'</div>')+'</div>'}
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2>'+banner+'<p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="all">全部内容</option><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="next">⏭</button></div>';
 $("ls").value=LP.src;$("lt").value=LP.theme;$("lo").value=LP.rnd;$("lr").value=LP.rep;$("lg").value=LP.gap;$("lw").checked=slow;
 var re=function(){stopL();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;lshow();var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
 ["ls","lt","lo","lr","lg","lw"].forEach(function(k){$(k).onchange=re});re()}
@@ -2207,7 +2267,7 @@ function importData(file){var r=new FileReader();r.onload=function(){try{var d=J
 ST.done=Object.assign({},d.done||{});ST.seen=Object.assign({},d.seen||{});ST.fav=Object.assign({},d.fav||{});
 ST.bad=(d.bad||[]).slice(-60);ST.free=!!d.free;save();alert("进度已导入");home()}catch(e){alert("导入失败：文件格式不正确")}};r.readAsText(file)}
 
-app.onclick=function(e){var t=e.target.closest("[data-s],[data-go],[data-home],[data-sub],[data-l],[data-bad],[data-m],[data-free],[data-slow],[data-t],[data-lis],[data-lp],[data-fav],[data-favbook],[data-dict],[data-dp],[data-dc],[data-dn],[data-export],[data-import]");if(!t)return;var d=t.dataset;
+app.onclick=function(e){var t=e.target.closest("[data-s],[data-go],[data-home],[data-sub],[data-l],[data-bad],[data-m],[data-free],[data-slow],[data-t],[data-lis],[data-theme],[data-lp],[data-fav],[data-favbook],[data-dict],[data-dp],[data-dc],[data-dn],[data-export],[data-import]");if(!t)return;var d=t.dataset;
 if(d.slow!==undefined){slow=t.checked;return}
 if(d.s!==undefined)say(d.s);
 else if(d.home)home();
@@ -2216,6 +2276,7 @@ else if(d.sub)stage(cur,d.sub);
 else if(d.l!==undefined)letter(+d.l);
 else if(d.t!==undefined)trace(+d.t);
 else if(d.lis)lis();
+else if(d.theme!==undefined){LP.src="vocab";LP.theme=d.theme;lis()}
 else if(d.lp){if(d.lp==="play"){if(!LP.on){LP.on=1;lplay()}}else if(d.lp==="stop")stopL();else if(d.lp==="replay")replay();else lgo(d.lp==="next"?1:-1)}
 else if(d.bad)badBook();
 else if(d.favbook)favBook();
