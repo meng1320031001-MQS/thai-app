@@ -2282,7 +2282,7 @@ if(s==="sent")GS.forEach(function(g){a.push([g[0].replace(/\|/g,""),g[2],g[1]])}
 if(s==="dialog")DL.forEach(function(l){a.push([l[1],l[3],l[2]])});
 if(s==="text"){R.forEach(function(r){a.push([r[0],r[1],""])});SG.forEach(function(x){a.push([x[0],x[1],""])});PH.forEach(function(p){a.push([p[0],p[2],p[1]])})}
 return a}
-function sp(t,l,r,cb){var d=0,f=function(){if(!d){d=1;cb()}};try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}}
+function sp(t,l,r,cb){var d=0,f=function(){if(!d){d=1;cb&&cb()}};try{var u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=r;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}}
 function hlLlist(){var rows=document.querySelectorAll('#llist .bitem');rows.forEach(function(r,i){r.classList.toggle('cur',i===LP.i)})}
 function renderLlist(){var box=$("llist");if(!box)return;
  box.innerHTML='<div class="sec-t">本类全部条目 <small>点条目直接跳转，点 ▶ 单独发音</small></div><div class="blist">'+LP.list.map(function(it,idx){
@@ -2292,19 +2292,18 @@ function renderLlist(){var box=$("llist");if(!box)return;
  }).join('')+'</div>';hlLlist()}
 function lshow(){var it=LP.list[LP.i];if(!it||!$("cur"))return;var wi=imgOf(it[0]);var wimg=wi?'<div class="wbox"><img class="wcard" src="'+wi+'" alt="" loading="lazy"></div>':'';$("cur").innerHTML=wimg+'<div class="th2" style="font-size:30px;text-align:center">'+it[0]+'</div><div class="rom">'+it[2]+'</div><div class="zh">'+it[1]+'</div><div class="note" style="text-align:center">'+(LP.i+1)+' / '+LP.list.length+'</div>';var cc=$("cur");if(cc)cc.scrollTop=0;hlLlist()}
 function lplay(){if(!LP.on)return;lshow();var id=LP.id,it=LP.list[LP.i],rate=slow?0.6:0.85,g=LP.gap*700,ok=function(){return LP.on&&id===LP.id};
-(function th(n){if(!ok())return;sp(it[0],"th-TH",rate,function(){if(!ok())return;
-if(n>1)LP.tm=setTimeout(function(){th(n-1)},g);
-else LP.tm=setTimeout(function(){if(!ok())return;sp(it[1],"zh-CN",1,function(){if(!ok())return;LP.tm=setTimeout(function(){if(!ok())return;LP.i=(LP.i+1)%LP.list.length;lplay()},g)})},g)})})(LP.rep)}
-function lgo(d){var was=LP.on;stopL();LP.i=(LP.i+d+LP.list.length)%LP.list.length;lshow();if(was){LP.on=1;lplay()}}
-function replay(){var it=LP.list[LP.i];if(!it)return;stopL();var rate=slow?0.6:0.85;
-sp(it[0],"th-TH",rate,function(){sp(it[1],"zh-CN",1,function(){})})}
+ function speakZh(){if(!ok())return;sp(it[1],"zh-CN",1,function(){if(!ok())return;LP.tm=setTimeout(function(){if(!ok())return;LP.i=(LP.i+1)%LP.list.length;lplay()},g)})}
+ function th(n){if(!ok())return;sp(it[0],"th-TH",rate,function(){if(!ok())return;if(n>1)LP.tm=setTimeout(function(){th(n-1)},g);else LP.tm=setTimeout(speakZh,g)})}
+ th(LP.rep)}
+function lgo(d){var was=LP.on;stopL();var id=LP.id;LP.i=(LP.i+d+LP.list.length)%LP.list.length;lshow();if(was){LP.on=1;LP.tm=setTimeout(function(){if(LP.on&&LP.id===id)lplay()},150)}}
+function replay(){var it=LP.list[LP.i];if(!it)return;stopL();var id=LP.id,rate=slow?0.6:0.85;LP.tm=setTimeout(function(){if(LP.id!==id)return;sp(it[0],"th-TH",rate,function(){sp(it[1],"zh-CN",1,function(){})})},150)}
 function lis(){stopL();VIEW="lis";LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;
 var thOpts='<option value="all">全部主题（'+V.length+'）</option>'+THEMES.map(function(t){return'<option value="'+t.k+'">'+t.label+'（'+themeCount(t.k)+'）</option>'}).join("");
 var th=THEMES.find(function(x){return x.k===LP.theme});var banner="";
 if(th){var im=THEME_IMG[LP.theme],em=THEME_EMOJI[LP.theme];banner='<div class="lis-banner">'+(im?'<img src="'+im+'" alt="'+th.label+'" loading="lazy">':'<div class="ph">'+em+'</div>')+'</div>'}
 app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2>'+banner+'<p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="wake">🔆 常亮</button><button class="btn ghost" data-lp="next">⏭</button></div><div class="card" id="llist"></div>';
 $("ls").value=LP.src;$("lt").value=LP.theme;$("lo").value=LP.rnd;$("lr").value=LP.rep;$("lg").value=LP.gap;$("lw").checked=slow;
-var re=function(){stopL();wakeOff();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;renderLlist();lshow();var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
+var re=function(){var was=LP.on,old=LP.i;stopL();wakeOff();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=Math.min(old,LP.list.length-1);renderLlist();lshow();if(was){LP.on=1;wakeOn();var id=LP.id;LP.tm=setTimeout(function(){if(LP.on&&LP.id===id)lplay()},150)};var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
 ["ls","lt","lo","lr","lg","lw"].forEach(function(k){$(k).onchange=re});re();syncWakeBtn()}
 function badBook(){VIEW="bad";app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>错题本</h2><div id="bd"></div>';
 if(!ST.bad.length){$("bd").innerHTML='<div class="card">暂无错题 🎉</div>';return}
@@ -2333,7 +2332,7 @@ else if(d.l!==undefined)letter(+d.l);
 else if(d.t!==undefined)trace(+d.t);
 else if(d.lis)lis();
 else if(d.theme!==undefined){LP.src="vocab";LP.theme=d.theme;lis()}
-else if(d.lpJump!==undefined){var was=LP.on;stopL();LP.i=+d.lpJump;lshow();if(was){LP.on=1;lplay()}}
+else if(d.lpJump!==undefined){stopL();LP.i=+d.lpJump;lshow();LP.on=1;var id=LP.id;LP.tm=setTimeout(function(){if(LP.on&&LP.id===id)lplay()},150);wakeOn()}
 else if(d.lp){if(d.lp==="play"){if(!LP.on){LP.on=1;lplay();wakeOn()}}else if(d.lp==="stop"){stopL();wakeOff()}else if(d.lp==="replay")replay();else if(d.lp==="wake")wakeToggle();else lgo(d.lp==="next"?1:-1)}
 else if(d.bad)badBook();
 else if(d.favbook)favBook();
