@@ -2181,7 +2181,7 @@ h+='<h2>全部常用句（对照）</h2>'+blistHtml(GS.map(function(g){return{th
 {t:"复习巩固与综合自测",g:"综合测验 + 错题本 + 生词本",learn:function(){var n=Object.keys(ST.done).length;return'<p>已完成 '+n+' / 9 个阶段（阶段 0–8）。综合测验覆盖阶段 1–8 的题型，达到 75% 视为结业。</p><div class="row"><button class="btn ghost" data-bad="1">错题本（'+ST.bad.length+'）</button><button class="btn ghost" data-favbook="1">生词本（'+Object.keys(ST.fav).length+'）</button><button class="btn ghost" data-dict="f">✍ 默写生词本</button></div><p class="note">建议：错题本每天过一遍；声调规则矩阵（阶段 4）和辅音级别（阶段 2）是最容易反复出错的部分。</p>'}}];
 
 /* ---------- views ---------- */
-function home(){stopL();VIEW="home";var n=0;for(var i=0;i<9;i++)if(ST.done[i])n++;
+function home(){stopL();wakeOff();VIEW="home";var n=0;for(var i=0;i<9;i++)if(ST.done[i])n++;
 var hero='<div class="hero"><h1>🇹🇭 泰语零基础学习平台</h1><p>从字母、声调到日常对话，按主题积累高频词汇，听说读写一步步跟上。</p><div class="chips"><span class="chip">阶段 '+n+' / 9</span><span class="chip">字母 '+Object.keys(ST.seen).length+' / 44</span><span class="chip">词汇 '+V.length+'</span><span class="chip">生词 '+Object.keys(ST.fav).length+'</span></div></div>';
 var cta='<button class="cta" data-lis="1"><span class="ic">🎧</span><span><b>听读模式</b><small>先读泰语再读中文；词汇、句子、对话、短文全部收录</small></span></button>';
 var grid='<div class="sec-t">按主题学词汇 <small>点击卡片直接进入该主题听读</small></div><div class="tg-grid">'+THEMES.map(function(t){
@@ -2197,7 +2197,7 @@ var stages='<div class="sec-t">课程阶段 <small>完成上一阶段检测后�
 }).join('');
 var tools='<div class="toolrow"><button class="btn ghost" data-bad="1">错题本（'+ST.bad.length+'）</button><button class="btn ghost" data-favbook="1">生词本</button><button class="btn ghost" data-dict="v">✍ 默写练习</button><button class="btn ghost" data-free="1">'+(ST.free?"按顺序解锁":"自由学习")+'</button><button class="btn ghost" data-export="1">导出进度</button><button class="btn ghost" data-import="1">导入进度</button></div>';
 app.innerHTML=hero+cta+grid+stages+tools}
-function stage(i,sub){stopL();VIEW="stage";cur=i;var s=STG[i];
+function stage(i,sub){stopL();wakeOff();VIEW="stage";cur=i;var s=STG[i];
 app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>阶段 '+i+' · '+s.t+'</h2><p class="note l">🎯 '+s.g+'</p>'+
 '<div class="row tabs"><button class="btn'+(sub==="learn"?"":" ghost")+'" data-sub="learn">学习</button><button class="btn'+(sub==="quiz"?"":" ghost")+'" data-sub="quiz">检测</button></div><div id="bd" style="margin-top:12px"></div>';
 if(sub==="learn"){$("bd").innerHTML=s.learn();if(s.after)s.after();if(i<9)$("bd").insertAdjacentHTML("beforeend",'<div class="row center"><button class="btn" data-sub="quiz">学完了，去检测 →</button></div>')}
@@ -2215,6 +2215,13 @@ c.onpointerup=function(){dr=0};bg();
 var d=$("dt");d.innerHTML='<div class="rom">用手指或鼠标沿浅色字形描画 '+x.l+'；先看清头部圆圈/弧线的走向，再顺势写其余部分</div>';d.appendChild(c);
 var b=document.createElement("div");b.className="row center";b.innerHTML='<button class="btn ghost">清除重描</button><button class="btn ghost" data-s="'+x.l+' '+x.w+'">🔊</button>';d.appendChild(b);b.firstChild.onclick=bg}
 var LP={on:0,i:0,list:[],tm:0,rep:1,gap:1,src:"vocab",theme:"all",rnd:0,id:0};
+/* 屏幕常亮：播放时申请 Wake Lock，停止时释放；不支持的浏览器自动忽略 */
+var wakeLock=null,wakeWant=0;
+async function wakeOn(){wakeWant=1;try{if('wakeLock' in navigator){if(!wakeLock)wakeLock=await navigator.wakeLock.request('screen')}}catch(e){}syncWakeBtn()}
+function wakeOff(){wakeWant=0;try{if(wakeLock){wakeLock.release();wakeLock=null}}catch(e){}syncWakeBtn()}
+function wakeToggle(){wakeWant?wakeOff():wakeOn()}
+function syncWakeBtn(){var b=document.querySelector('[data-lp="wake"]');if(b)b.innerHTML=wakeWant?'🔆 常亮开':'🔆 常亮'}
+document.addEventListener('visibilitychange',function(){if(LP.on&&wakeWant&&document.visibilityState==='visible')wakeOn()});
 function stopL(){LP.on=0;LP.id++;clearTimeout(LP.tm);try{speechSynthesis.cancel()}catch(e){}}
 /* 词汇主题分组：tags 对应 V 第 4 列原始主题 */
 var THEMES=[
@@ -2295,15 +2302,15 @@ function lis(){stopL();VIEW="lis";LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.li
 var thOpts='<option value="all">全部主题（'+V.length+'）</option>'+THEMES.map(function(t){return'<option value="'+t.k+'">'+t.label+'（'+themeCount(t.k)+'）</option>'}).join("");
 var th=THEMES.find(function(x){return x.k===LP.theme});var banner="";
 if(th){var im=THEME_IMG[LP.theme],em=THEME_EMOJI[LP.theme];banner='<div class="lis-banner">'+(im?'<img src="'+im+'" alt="'+th.label+'" loading="lazy">':'<div class="ph">'+em+'</div>')+'</div>'}
-app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2>'+banner+'<p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="next">⏭</button></div><div class="card" id="llist"></div>';
+app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>🎧 听读模式</h2>'+banner+'<p class="note">自动播放：先读泰语，停顿，再读中文意思，然后下一条。发音依赖设备自带语音（需有泰语和中文语音）。</p><div class="card"><div class="row" style="flex-wrap:wrap"><select id="ls" class="sel"><option value="vocab">词汇（按主题）</option><option value="sent">句子</option><option value="dialog">对话</option><option value="text">短文 / 告示 / 礼貌语</option></select><select id="lt" class="sel">'+thOpts+'</select><select id="lo" class="sel"><option value="0">顺序</option><option value="1">随机</option></select><select id="lr" class="sel"><option value="1">泰语读 1 遍</option><option value="2">泰语读 2 遍</option></select><select id="lg" class="sel"><option value="1">停顿短</option><option value="2">停顿中</option><option value="3">停顿长</option></select><label><input type="checkbox" id="lw"> 慢速</label></div><p class="note" id="lcount" style="margin-bottom:0"></p></div><div class="card" id="cur"></div><div class="row center"><button class="btn ghost" data-lp="prev">⏮</button><button class="btn" data-lp="play">▶ 开始</button><button class="btn ghost" data-lp="replay">🔁 重播本条</button><button class="btn ghost" data-lp="stop">⏹ 停止</button><button class="btn ghost" data-lp="wake">🔆 常亮</button><button class="btn ghost" data-lp="next">⏭</button></div><div class="card" id="llist"></div>';
 $("ls").value=LP.src;$("lt").value=LP.theme;$("lo").value=LP.rnd;$("lr").value=LP.rep;$("lg").value=LP.gap;$("lw").checked=slow;
-var re=function(){stopL();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;renderLlist();lshow();var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
-["ls","lt","lo","lr","lg","lw"].forEach(function(k){$(k).onchange=re});re()}
+var re=function(){stopL();wakeOff();LP.src=$("ls").value;LP.theme=$("lt").value;LP.rnd=+$("lo").value;LP.rep=+$("lr").value;LP.gap=+$("lg").value;slow=$("lw").checked;$("lt").disabled=(LP.src!=="vocab");LP.list=items(LP.src,LP.theme);if(LP.rnd)LP.list=sh(LP.list);LP.i=0;renderLlist();lshow();var c=$("lcount");if(c)c.textContent="本类收录 "+LP.list.length+" 条"};
+["ls","lt","lo","lr","lg","lw"].forEach(function(k){$(k).onchange=re});re();syncWakeBtn()}
 function badBook(){VIEW="bad";app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>错题本</h2><div id="bd"></div>';
 if(!ST.bad.length){$("bd").innerHTML='<div class="card">暂无错题 🎉</div>';return}
 $("bd").innerHTML='<div class="row"><button class="btn" id="rd">重做全部（答对自动移出）</button></div><div class="card">'+ST.bad.map(function(q){return'<div class="line">'+q.p+(q.a?' '+P(q.a):"")+'<div class="note">答案：'+q.c+'</div></div>'}).join("")+'</div>';
 $("rd").onclick=function(){var g=function(){runQuiz(sh(ST.bad),null,1,g)};g()}}
-function favBook(){stopL();VIEW="favbook";var keys=Object.keys(ST.fav);
+function favBook(){stopL();wakeOff();VIEW="favbook";var keys=Object.keys(ST.fav);
 app.innerHTML='<div class="row"><button class="btn ghost" data-home="1">← 路线图</button></div><h2>⭐ 生词本（'+keys.length+'）</h2>';
 if(!keys.length){app.innerHTML+='<div class="card">还没有收藏。在词汇、句子或对话旁点 ☆ 即可加入生词本。</div>';return}
 app.innerHTML+='<div class="row center"><button class="btn" data-dict="f">✍ 默写生词本</button><button class="btn ghost" id="cf">清空生词本</button></div><div class="card">'+
@@ -2327,7 +2334,7 @@ else if(d.t!==undefined)trace(+d.t);
 else if(d.lis)lis();
 else if(d.theme!==undefined){LP.src="vocab";LP.theme=d.theme;lis()}
 else if(d.lpJump!==undefined){var was=LP.on;stopL();LP.i=+d.lpJump;lshow();if(was){LP.on=1;lplay()}}
-else if(d.lp){if(d.lp==="play"){if(!LP.on){LP.on=1;lplay()}}else if(d.lp==="stop")stopL();else if(d.lp==="replay")replay();else lgo(d.lp==="next"?1:-1)}
+else if(d.lp){if(d.lp==="play"){if(!LP.on){LP.on=1;lplay();wakeOn()}}else if(d.lp==="stop"){stopL();wakeOff()}else if(d.lp==="replay")replay();else if(d.lp==="wake")wakeToggle();else lgo(d.lp==="next"?1:-1)}
 else if(d.bad)badBook();
 else if(d.favbook)favBook();
 else if(d.m!==undefined)shadow(+d.m,$("sc"+d.m));
